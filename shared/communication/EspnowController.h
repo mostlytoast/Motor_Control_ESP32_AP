@@ -95,7 +95,8 @@ class EspnowController {
   // Initialization
   bool setupESPNow(GetJsonFromStateCallback getJsonFromStateCallback_,
                    GetStateFromJsonCallback getStateFromJsonCallback_,
-                   ResetStateCallback resetStateCallback_, bool wifi = false);
+                   ResetStateCallback resetStateCallback_, String name,
+                   bool wifi = false);
 
   // Periodic communication
   void espnowUpdate();
@@ -188,7 +189,6 @@ class EspnowController {
   static constexpr uint32_t PACKET_ACK_TIMEOUT_MS = 250;
   static constexpr uint8_t PACKET_ACK_RETRIES = 3;
 
-
   static constexpr size_t RECENT_JSON_SEQUENCE_COUNT = PACKET_ACK_RETRIES + 2;
 
   portMUX_TYPE packetAckMux = portMUX_INITIALIZER_UNLOCKED;
@@ -245,6 +245,7 @@ class EspnowController {
   GetJsonFromStateCallback getJsonFromStateCallback = nullptr;
   GetStateFromJsonCallback getStateFromJsonCallback = nullptr;
   ResetStateCallback resetStateCallback = nullptr;
+  String name = "";
 };
 extern EspnowController espnowController;
 

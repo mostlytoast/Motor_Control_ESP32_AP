@@ -136,19 +136,19 @@ lv_obj_t* LvDisplayController::init(lv_obj_t* screen) {
   lv_obj_set_grid_cell(rampUpButton_, LV_GRID_ALIGN_STRETCH, 1, 1,
                        LV_GRID_ALIGN_STRETCH, 4, 1);
 
-  //  ============================= LED 1 BUTTON =============================
-  led1Button_ = sharedDisplay.createActionButton(
-      grid_cont, "LED 1", app.toggleLed1StateLambda,
-      lv_color_hex(colorConfig.inactiveColor), app.getLed1StateLambda);
-  lv_obj_set_grid_cell(led1Button_, LV_GRID_ALIGN_STRETCH, 2, 1,
+  //  ============================= ACCESSORY 1 BUTTON =============================
+  accessory1Button_ = sharedDisplay.createActionButton(
+      grid_cont, "ACCESSORY 1", app.toggleAccessory1StateLambda,
+      lv_color_hex(colorConfig.inactiveColor), app.getAccessory1StateLambda);
+  lv_obj_set_grid_cell(accessory1Button_, LV_GRID_ALIGN_STRETCH, 2, 1,
                        LV_GRID_ALIGN_STRETCH, 4, 1);
 
-  //  ============================= LED 3 BUTTON ============================
-  led2Button_ = sharedDisplay.createActionButton(
-      grid_cont, "LED 2", app.toggleLed2StateLambda,
-      lv_color_hex(colorConfig.inactiveColor), app.getLed2StateLambda);
+  //  ============================= ACCESSORY 3 BUTTON ============================
+  accessory2Button_ = sharedDisplay.createActionButton(
+      grid_cont, "ACCESSORY 2", app.toggleAccessory2StateLambda,
+      lv_color_hex(colorConfig.inactiveColor), app.getAccessory2StateLambda);
 
-  lv_obj_set_grid_cell(led2Button_, LV_GRID_ALIGN_STRETCH, 0, 1,
+  lv_obj_set_grid_cell(accessory2Button_, LV_GRID_ALIGN_STRETCH, 0, 1,
                        LV_GRID_ALIGN_STRETCH, 5, 1);
 
   //  ============================= AUTO BUTTON =============================
@@ -198,8 +198,6 @@ void LvDisplayController::refresh() {
   }
 }
 
-
-
 void LvDisplayController::getStateFromJsonDisplay(const char* json) {
   JsonDocument doc;
 
@@ -208,7 +206,7 @@ void LvDisplayController::getStateFromJsonDisplay(const char* json) {
 
   // Check if parsing succeeded
   if (error) {
-    Serial.print("Parsing failed: ");
+    Serial.print("Parsing faiaccessory: ");
     Serial.println(error.c_str());
     return;
   }
@@ -219,8 +217,7 @@ void LvDisplayController::getStateFromJsonDisplay(const char* json) {
 int lastSend = 0;
 int sendPeriod = 100;
 void LvDisplayController::sendStateToReceiver() {
-
-  // Serial.println("called sendStateToReceiver portable");
+  // Serial.println("calaccessory sendStateToReceiver portable");
   if (!hasStateChanged()) {
     return;
   }

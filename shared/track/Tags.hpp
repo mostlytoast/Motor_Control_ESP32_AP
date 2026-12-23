@@ -5,6 +5,20 @@
 
 class Tags {
  public:
+  const Tag* findTagByUid(Uid uid) const {
+    if (!uid.isValid()) {
+      return nullptr;
+    }
+
+    for (const Tag& tag : tags) {
+      if (tag.getUid().isValid() && tag.getUid().equals(uid)) {
+        return &tag;
+      }
+    }
+
+    return nullptr;
+  }
+
   Tag* findTagByUid(Uid uid) {
     if (!uid.isValid()) {
       return nullptr;

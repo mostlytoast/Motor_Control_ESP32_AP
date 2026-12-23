@@ -68,7 +68,8 @@ bool TrackPathFinder::findPath(const Uid& startUid, const Uid& destinationUid,
     for (const Uid& connectedUid : tag.getInternalConnectedTagUids()) {
       size_t next = findNode(nodes, connectedUid);
 
-      if (next == INVALID_INDEX || visited[next]) {
+      if (next == INVALID_INDEX || visited[next] ||
+          tracks.findTrackByUid(connectedUid)->getOccupied()) {
         continue;
       }
 

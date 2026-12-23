@@ -11,7 +11,7 @@ constexpr unsigned long DEFAULT_PAIRING_WINDOW_MS = 60000UL;
 constexpr unsigned long ESPNOW_TIMEOUT = 1000;
 // TODO have a way for this to be located in the local depending which is being
 // compiled???
-constexpr char NAME[] = "steam train";
+// constexpr char NAME[] = "steam train";
 
 // Requested motor speed
 // -255 = full reverse

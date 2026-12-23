@@ -10,59 +10,6 @@ AudioManager audio;
 TrackMap trackMap;
 TrackScanner trackScanner(trackMap);
 SavePrefs savePrefs;
-// class WebSerial : public Print {
-//  public:
-//   HardwareSerial& serial;
-
-//   WebSerial(HardwareSerial& s) : serial(s) {}
-
-//   void begin(unsigned long baud) { serial.begin(baud); }
-
-//   size_t write(uint8_t c) override {
-//     serial.write(c);
-
-//     if (serialBufferLength >= SERIAL_BUFFER_SIZE - 1) {
-//       char* newline = strchr(serialBuffer, '\n');
-
-//       if (newline != nullptr) {
-//         size_t removeCount = (newline - serialBuffer) + 1;
-
-//         memmove(serialBuffer, serialBuffer + removeCount,
-//                 serialBufferLength - removeCount);
-
-//         serialBufferLength -= removeCount;
-
-//       }
-
-//       else {
-//         size_t removeCount = SERIAL_BUFFER_SIZE / 2;
-
-//         memmove(serialBuffer, serialBuffer + removeCount,
-//                 serialBufferLength - removeCount);
-
-//         serialBufferLength -= removeCount;
-//       }
-//     }
-
-//     serialBuffer[serialBufferLength++] = c;
-
-//     serialBuffer[serialBufferLength] = '\0';
-
-//     return 1;
-//   }
-
-//   size_t write(const uint8_t* buffer, size_t size) override {
-//     for (size_t i = 0; i < size; i++) {
-//       write(buffer[i]);
-//     }
-
-//     return size;
-//   }
-// };
-
-// WebSerial WebSerialPort(Serial);
-
-// #define Serial WebSerialPort
 
 // =====================================================
 // SETUP
@@ -83,7 +30,7 @@ void setup() {
 
   if (!espnowController.setupESPNow(getCondensedJsonFromState,
                                     getStateFromCondensedJson,
-                                    []() { app.reset(); })) {
+                                    []() { app.reset(); }, app.getName())) {
     app.setStatusLabelText("ERROR");
   }
 

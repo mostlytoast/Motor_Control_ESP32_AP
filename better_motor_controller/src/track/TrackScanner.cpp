@@ -1,6 +1,6 @@
 
 #include "TrackScanner.h"
-// TODO switch to using a higher speed coms method like spi not i2c 
+// TODO switch to using a higher speed coms method like spi not i2c
 NFC nfc;
 // ============================================================================
 // CONSTRUCTOR
@@ -194,7 +194,6 @@ void TrackScanner::writeTag(const Uid& uid, JsonObject& jsonTag) {
   if (app.getPreviousScannerMode() != WRITING_TRACKS) {
     app.setScannerStatusLabelText("switching back to writing");
     app.setScannerMode(WRITING_TRACKS);
-
   }
   if (haveFirstTag && app.getTemplateTrack()->getTrackType() != STATION) {
     app.setScannerStatusLabelText("ERROR: Scan the second tag first.");
@@ -255,22 +254,31 @@ void TrackScanner::addTrack(const Uid& uid, JsonObject& jsonTag) {
     Serial.println("json tag empty cant make track");
     return;
   }
-  Track track;
-  if (!app.getCurrentTracks()->doesTrackExist(uid)) {
-    Serial.println("creating track");
-    // serializeJsonPretty(jsonTag, Serial);
 
-    // Serial.println(jsonTag);
+  Track* scannedTrack = app.getCurrentTracks()->findTrackByUid(uid);
 
-    if (track.fromCondensedJson(jsonTag)) {
+  if (!scannedTrack) {
+    Serial.println("[SCAN] Creating new track");
+
+    Track newTrack;
+
+    if (!newTrack.fromCondensedJson(jsonTag)) {
+      Serial.println("[SCAN ERROR] Failed to parse track JSON");
+      app.setScannerStatusLabelText("Failed to parse track");
+      return;
+    }
       app.setScannerStatusLabelText("Adding Track");
 
-      app.getCurrentTracks()->addTrack(track);
-    } else {
-      app.setScannerStatusLabelText("Track scanner failed to add track");
+    app.getCurrentTracks()->addTrack(newTrack);
+
+    scannedTrack = app.getCurrentTracks()->findTrackByUid(uid);
+
+    if (!scannedTrack) {
+      Serial.println("[SCAN ERROR] Added track but cannot find its UID");
       return;
     }
   }
+
 
   // ============================================================
   // First connection tag
@@ -310,7 +318,7 @@ void TrackScanner::addTrack(const Uid& uid, JsonObject& jsonTag) {
     app.setScannerStatusLabelText("Adding Track and connection tags");
 
     trackMap.connectTags(tagConnection, tagCurrent);
-    if (track.getTrackType() == STATION) {
+    if (scannedTrack->getTrackType() == STATION) {
       app.setScannerStatusLabelText("Adding Station");
 
       Serial.println("skipping clear because is station");

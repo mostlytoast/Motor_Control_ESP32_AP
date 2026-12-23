@@ -38,8 +38,8 @@ enum class LvDisplayAction {
   Stop,
   RampUp,
   RampDown,
-  Led1,
-  Led2,
+  Accessory1,
+  Accessory2,
   Auto,
   Audio
 };
@@ -47,8 +47,8 @@ enum class LvDisplayAction {
 // struct LvDisplayState {
 //   int motorSpeed = 0;
 //   int rampSetting = 0;
-//   bool led1State = false;
-//   bool led2State = false;
+//   bool accessory1State = false;
+//   bool accessory2State = false;
 //   bool autoState = false;
 //   bool audioState = false;
 // };
@@ -105,8 +105,8 @@ class LvDisplayController {
   lv_obj_t* reverseButton_ = nullptr;
   lv_obj_t* rampDownButton_ = nullptr;
   lv_obj_t* rampUpButton_ = nullptr;
-  lv_obj_t* led1Button_ = nullptr;
-  lv_obj_t* led2Button_ = nullptr;
+  lv_obj_t* accessory1Button_ = nullptr;
+  lv_obj_t* accessory2Button_ = nullptr;
   lv_obj_t* autoButton_ = nullptr;
   lv_obj_t* audioButton_ = nullptr;
   lv_obj_t* infoLabel_ = nullptr;

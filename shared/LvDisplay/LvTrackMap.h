@@ -87,6 +87,7 @@ class LvTrackMap {
   lv_obj_t* print_button_ = nullptr;
   lv_obj_t* auto_btn_ = nullptr;
   lv_obj_t* auto_label_ = nullptr;
+  lv_obj_t* clear_btn_ = nullptr;
   lv_obj_t* grid_cont = nullptr;
   lv_obj_t* root_ = nullptr;
   lv_obj_t* hitBoxLayer_ = nullptr;

@@ -59,12 +59,17 @@ void OptionsMenu::createMenu(lv_obj_t* parent) {
 
   // Initialize motor controls.
   // Keep the original root_ argument.
+
   lv_obj_t* keyboard =
       sharedDisplay.createKeyboard(root_, "", 0, 0, lv_pct(100), lv_pct(60));
+
   lv_obj_set_hidden(keyboard, true);
+  lv_obj_t* text = sharedDisplay.createEditableTextBox(root_, keyboard,
+                                                       app.updateNameLambda);
+  lv_obj_set_grid_cell(text, LV_GRID_ALIGN_STRETCH, 1, 0,
+                       LV_GRID_ALIGN_STRETCH, 0, 1);
   lv_obj_t* hide_button = sharedDisplay.createActionButton(
-      grid_cont_, "Hide", 215, 27, 150, 25,
-      [this]() { toggle(); },
+      grid_cont_, "Hide", 215, 27, 150, 25, [this]() { toggle(); },
       lv_color_hex(colorConfig.menuHeaderColor));
   lv_obj_set_grid_cell(hide_button, LV_GRID_ALIGN_STRETCH, 1, 0,
                        LV_GRID_ALIGN_STRETCH, 0, 1);
@@ -113,8 +118,8 @@ void OptionsMenu::createMenu(lv_obj_t* parent) {
   lv_obj_t* ambiance_sound_volume_slider = sharedDisplay.createLabel(
       grid_cont_, lv_color_hex(colorConfig.textColor), 0, 2, LV_PART_MAIN,
       LV_ALIGN_CENTER, app.getAmbianceSoundVolumeLabelLambda);
-  lv_obj_set_grid_cell(ambiance_sound_volume_slider, LV_GRID_ALIGN_STRETCH, 0, 1,
-                       LV_GRID_ALIGN_STRETCH, 4, 1);
+  lv_obj_set_grid_cell(ambiance_sound_volume_slider, LV_GRID_ALIGN_STRETCH, 0,
+                       1, LV_GRID_ALIGN_STRETCH, 4, 1);
 
   lv_obj_t* ambiance_sound_volume_label = sharedDisplay.createActionSlider(
       grid_cont_, app.setAmbianceSoundVolumeLambda,
@@ -128,8 +133,8 @@ void OptionsMenu::createMenu(lv_obj_t* parent) {
   lv_obj_t* movement_sound_volume_slider = sharedDisplay.createLabel(
       grid_cont_, lv_color_hex(colorConfig.textColor), 0, 2, LV_PART_MAIN,
       LV_ALIGN_CENTER, app.getMovementSoundVolumeLabelLambda);
-  lv_obj_set_grid_cell(movement_sound_volume_slider, LV_GRID_ALIGN_STRETCH, 0, 1,
-                       LV_GRID_ALIGN_STRETCH, 5, 1);
+  lv_obj_set_grid_cell(movement_sound_volume_slider, LV_GRID_ALIGN_STRETCH, 0,
+                       1, LV_GRID_ALIGN_STRETCH, 5, 1);
 
   lv_obj_t* movement_sound_volume_label = sharedDisplay.createActionSlider(
       grid_cont_, app.setMovementSoundVolumeLambda,

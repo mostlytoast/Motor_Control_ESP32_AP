@@ -37,32 +37,57 @@ class AppState {
   void reset() { initDefaults(); }
 
   // -------------------------
-  // LEDs
+  // ACCESSORYs
   // -------------------------
 
-  bool getLed1State() const { return led1State; }
+  bool getAccessory1State() const { return accessory1State; }
 
-  void setLed1State(bool state) { led1State = state; }
+  void setAccessory1State(bool state) { accessory1State = state; }
 
-  std::function<void()> toggleLed1StateLambda = [this]() {
-    setLed1State(!getLed1State());
+  std::function<void()> toggleAccessory1StateLambda = [this]() {
+    setAccessory1State(!getAccessory1State());
   };
 
-  std::function<bool()> getLed1StateLambda = [this] {
-    return getLed1State();
+  std::function<bool()> getAccessory1StateLambda = [this] {
+    return getAccessory1State();
+  };
+
+  bool getAccessory2State() const { return accessory2State; }
+
+  void setAccessory2State(bool state) { accessory2State = state; }
+
+  std::function<void()> toggleAccessory2StateLambda = [this]() {
+    setAccessory2State(!getAccessory2State());
+  };
+  std::function<bool()> getAccessory2StateLambda = [this] {
+    return getAccessory2State();
     ;
   };
-  bool getLed2State() const { return led2State; }
 
-  void setLed2State(bool state) { led2State = state; }
+  bool getAccessory3State() const { return accessory3State; }
 
-  std::function<void()> toggleLed2StateLambda = [this]() {
-    setLed2State(!getLed2State());
+  void setAccessory3State(bool state) { accessory3State = state; }
+
+  std::function<void()> toggleAccessory3StateLambda = [this]() {
+    setAccessory3State(!getAccessory3State());
   };
-  std::function<bool()> getLed2StateLambda = [this] {
-    return getLed2State();
-    ;
+
+  std::function<bool()> getAccessory3StateLambda = [this] {
+    return getAccessory3State();
   };
+
+  bool getAccessory4State() const { return accessory4State; }
+
+  void setAccessory4State(bool state) { accessory4State = state; }
+
+  std::function<void()> toggleAccessory4StateLambda = [this]() {
+    setAccessory4State(!getAccessory3State());
+  };
+
+  std::function<bool()> getAccessory4StateLambda = [this] {
+    return getAccessory4State();
+  };
+
   // -------------------------
   // Automatic mode
   // -------------------------
@@ -293,6 +318,13 @@ class AppState {
              static_cast<unsigned>(getCurrentTracks()->size()));
     return text;
   };
+
+  std::function<void()> clearTracksLambda = [this]() {
+    currentTracks.clear();
+    currentTracks = {};
+    tracks.clear();
+  };
+
   // const Tracks* getCurrentTracks() const { return &currentTracks; }
   void setPath(Uids path_) { path = path_; }
   Uids& getPath() {
@@ -324,10 +356,7 @@ class AppState {
   void setCurrentUid(Uid currentUid_) { currentUid = currentUid_; };
   // settings
   int getMinPwm() { return minPwm; };
-  void setMinPwm(int minPwm_) {
-    minPwm = minPwm_;
-
-  };
+  void setMinPwm(int minPwm_) { minPwm = minPwm_; };
   std::function<void(float)> setMinPwmLambda = [this](float value) {
     setMinPwm(static_cast<int>(value));
   };
@@ -419,13 +448,23 @@ class AppState {
                   abs(getMovementSoundVolume()));
     return text;
   };
+  // name
+  void setName(String name_) { name = name_; }
+  String getName() { return name; }
+  std::function<const char*(const char*)> updateNameLambda =
+      [this](const char* text) {
+        name = text;
+        return name.c_str();
+      };
 
  private:
   void initDefaults() {
     Serial.println("reset app");
-    // LEDs
-    led1State = false;
-    led2State = false;
+    // ACCESSORYs
+    accessory1State = false;
+    accessory2State = false;
+    accessory3State = false;
+    accessory4State = false;
 
     // Automatic mode
     autoState = false;
@@ -482,11 +521,16 @@ class AppState {
     highAudioOffset = 0.0f;
     ambianceSoundVolume = 0.25;
     movementSoundVolume = 1.0;
+
+    // name
+    name = "";
   }
 
-  // LEDs
-  bool led1State;
-  bool led2State;
+  // ACCESSORYs
+  bool accessory1State;
+  bool accessory2State;
+  bool accessory3State;
+  bool accessory4State;
 
   // Automatic mode
   bool autoState;
@@ -547,6 +591,9 @@ class AppState {
   float ambianceSoundVolume;
 
   float movementSoundVolume;
+
+  // name;
+  String name;
 };
 extern AppState app;
 

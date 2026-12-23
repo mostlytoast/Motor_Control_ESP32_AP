@@ -9,6 +9,7 @@ JsonDocument previousState;
 JsonDocument currentState;
 bool hasReceivedInitialState = false;
 bool hasSentInitialState = false;
+String name = "";
 
 }  // namespace
 
@@ -17,10 +18,11 @@ bool hasSentInitialState = false;
 bool EspnowController::setupESPNow(
     GetJsonFromStateCallback getJsonFromStateCallback_,
     GetStateFromJsonCallback getStateFromJsonCallback_,
-    ResetStateCallback resetStateCallback_, bool wifi) {
+    ResetStateCallback resetStateCallback_, String name_, bool wifi) {
   getJsonFromStateCallback = getJsonFromStateCallback_;
   getStateFromJsonCallback = getStateFromJsonCallback_;
   resetStateCallback = resetStateCallback_;
+  name = name_;
 
   callbackInstance = this;
   Serial.println("Initializing ESP-NOW");
@@ -502,7 +504,7 @@ void EspnowController::sendDiscoveryResponse(Peer* peer) {
   // Advertise our own MAC, not the requesting peer's MAC.
   memcpy(response.mac, localMac, 6);
 
-  strncpy(response.name, NAME, sizeof(response.name) - 1);
+  strncpy(response.name, name.c_str(), sizeof(response.name) - 1);
 
   response.channel = WIFI_CHANNEL;
 
@@ -533,7 +535,7 @@ void EspnowController::sendPairResponse(Peer* peer) {
 
   response.data[6] = 1;
 
-  strncpy((char*)response.data + 7, NAME, sizeof(NAME) - 1);
+  strncpy((char*)response.data + 7, name.c_str(), sizeof(app.getName().c_str()) - 1);
 
   sendCommandToPeer(peer, response);
 
@@ -552,7 +554,17 @@ bool EspnowController::sendJsonDocument(Peer* peer, JsonDocument& doc) {
 
   const size_t requiredChunks =
       (jsonLength + JSON_FRAGMENT_DATA_SIZE - 1) / JSON_FRAGMENT_DATA_SIZE;
-
+  Serial.printf(
+      "\n[JSON TX DEBUG]\n"
+      "JSON size: %u bytes\n"
+      "Fragment payload: %u bytes\n"
+      "Packet size: %u bytes\n"
+      "Required fragments: %u\n"
+      "Maximum fragments: %u\n"
+      "Reassembly capacity: %u bytes\n",
+      (unsigned)jsonLength, (unsigned)JSON_FRAGMENT_DATA_SIZE,
+      (unsigned)JSON_FRAGMENT_PACKET_SIZE, (unsigned)requiredChunks,
+      (unsigned)MAX_CHUNKS, (unsigned)JSON_REASSEMBLY_BUFFER_SIZE);
   if (requiredChunks == 0) {
     return true;
   }

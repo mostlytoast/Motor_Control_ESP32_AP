@@ -1,11 +1,10 @@
 #include "StateJson.h"
 
-
 namespace {
 JsonDocument previousState;
 bool previousStateUpdated = false;
 }  // namespace
-// TODO need to get all toJson and fromJson working for non condensed versions 
+// TODO need to get all toJson and fromJson working for non condensed versions
 void getStateFromJson(JsonDocument& doc) {
   Serial.println("=== getStateFromJson INPUT ===");
   serializeJsonPretty(doc, Serial);
@@ -56,11 +55,11 @@ void getStateFromJson(JsonDocument& doc) {
   }
 
   if (state["1"].is<bool>()) {
-    app.setLed1State(state["1"].as<bool>());
+    app.setAccessory1State(state["1"].as<bool>());
   }
 
   if (state["2"].is<bool>()) {
-    app.setLed2State(state["2"].as<bool>());
+    app.setAccessory2State(state["2"].as<bool>());
   }
 
   if (state["a"].is<bool>()) {
@@ -93,8 +92,8 @@ void getJsonFromState(JsonDocument& doc) {
   state["ssl"] = app.getScannerStatusLabelText();
   state["sl"] = app.getStatusLabelText();
   state["s"] = app.getScannerMode();
-  state["1"] = app.getLed1State();
-  state["2"] = app.getLed2State();
+  state["1"] = app.getAccessory1State();
+  state["2"] = app.getAccessory2State();
   state["a"] = app.getAutoState();
   state["p"] = app.getUserSpeed();
   state["r"] = app.getRampTime() / 1000.0f;
@@ -165,11 +164,11 @@ void getStateFromCondensedJson(JsonDocument& doc) {
   }
 
   if (state["1"].is<bool>()) {
-    app.setLed1State(state["1"].as<bool>());
+    app.setAccessory1State(state["1"].as<bool>());
   }
 
   if (state["2"].is<bool>()) {
-    app.setLed2State(state["2"].as<bool>());
+    app.setAccessory2State(state["2"].as<bool>());
   }
 
   if (state["a"].is<bool>()) {
@@ -214,6 +213,11 @@ void getStateFromCondensedJson(JsonDocument& doc) {
       options["mv"].is<float>()) {
     app.setMovementSoundVolume(options["mv"].as<float>());
   }
+  if (options["nm"].is<const char*>() &&
+      strcmp(options["nm"].as<const char*>(), "") != 0) {
+    // Do the same here
+    app.setName(options["nm"].as<const char*>());
+  }
 }
 void getCondensedJsonFromStateTransmitter(JsonDocument& doc) {
   getCondensedJsonFromState(doc);
@@ -229,8 +233,8 @@ void getCondensedJsonFromState(JsonDocument& doc) {
   state["ssl"] = app.getScannerStatusLabelText();
   state["sl"] = app.getStatusLabelText();
   state["s"] = app.getScannerMode();
-  state["1"] = app.getLed1State();
-  state["2"] = app.getLed2State();
+  state["1"] = app.getAccessory1State();
+  state["2"] = app.getAccessory2State();
   state["a"] = app.getAutoState();
   state["p"] = app.getUserSpeed();
   state["r"] = app.getRampTime() / 1000.0f;
@@ -242,6 +246,8 @@ void getCondensedJsonFromState(JsonDocument& doc) {
   options["hao"] = app.getHighAudioOffset();
   options["av"] = app.getAmbianceSoundVolume();
   options["mv"] = app.getMovementSoundVolume();
+  options["nm"] = app.getName();
+
   doc["options"] = options;
   JsonDocument mapDoc;
   trackMap.mapToCondensedJson(mapDoc);

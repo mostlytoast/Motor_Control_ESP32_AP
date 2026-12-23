@@ -3,7 +3,6 @@
 #include <Arduino.h>
 // change import for audio files here:
 
-
 // =====================================================
 // HARDWARE
 // =====================================================
@@ -13,10 +12,10 @@ constexpr int ENA = 14;
 constexpr int IN1 = 13;
 constexpr int IN2 = 12;
 // LED
-constexpr int LED1_PIN = 11;
-constexpr int LED2_PIN = 10;
-
-
+constexpr int ACCESSORY1_PIN = 11;
+constexpr int ACCESSORY2_PIN = 10;
+constexpr int ACCESSORY3_PIN = 9;
+constexpr int ACCESSORY4_PIN = 8;
 // NFC
 constexpr int PN532_RX = 18;
 constexpr int PN532_TX = 17;
@@ -29,15 +28,10 @@ constexpr uint16_t WEB_SERVER_PORT = 80;
 
 constexpr size_t SERIAL_BUFFER_SIZE = 12000;
 
-
 // ============================================================
 // I2S configuration
 // ============================================================
 
-constexpr int I2S_BCLK = 6;
-constexpr int I2S_WS = 16;
-constexpr int I2S_DOUT = 42;
-
-
-
-
+constexpr int I2S_BCLK = 4;   // blue
+constexpr int I2S_WS = 5;     // green
+constexpr int I2S_DOUT = 41;  // yellow

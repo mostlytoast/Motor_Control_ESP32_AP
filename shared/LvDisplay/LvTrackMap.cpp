@@ -91,6 +91,11 @@ LvTrackMap::LvTrackMap(lv_obj_t* parent,
   lv_obj_set_grid_cell(auto_label_, LV_GRID_ALIGN_CENTER, 0, 1,
                        LV_GRID_ALIGN_CENTER, 2, 1);
 
+  clear_btn_ = sharedDisplay.createActionButton(
+      grid_cont, "clear", app.clearTracksLambda,
+      lv_color_hex(colorConfig.menuHeaderColor));
+  lv_obj_set_grid_cell(clear_btn_, LV_GRID_ALIGN_STRETCH, 1, 1,
+                       LV_GRID_ALIGN_STRETCH, 2, 1);
   hitBoxLayer_ = lv_obj_create(grid_cont);
 
   if (!hitBoxLayer_) {

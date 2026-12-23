@@ -14,6 +14,19 @@ class Tracks {
 
  public:
   Tracks() { tracks.reserve(MAX_TRACKS); }
+
+  const Track* findTrackByUid(Uid uid) const {
+    if (!uid.isValid()) return nullptr;
+
+    for (const Track& track : tracks) {
+      if (track.getTags().findTagByUid(uid) != nullptr) {
+        return &track;
+      }
+    }
+
+    return nullptr;
+  }
+
   Track* findTrackByUid(Uid uid) {
     if (!uid.isValid()) return nullptr;
 

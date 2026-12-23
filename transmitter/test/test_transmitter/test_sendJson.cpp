@@ -18,8 +18,8 @@ void test_StandardJsonRoundTrip() {
 
   // 1. Set Initial State
   app.setScannerMode(ScannerMode::REGISTER_TRACKS);  // Assuming an enum
-  app.setLed1State(true);
-  app.setLed2State(false);
+  app.setAccessory1State(true);
+  app.setAccessory2State(false);
   app.setAutoState(true);
   app.setUserSpeed(500);
   app.setRampTime(1500);  // 1.5 seconds
@@ -40,8 +40,8 @@ void test_StandardJsonRoundTrip() {
 
   // 4. Assertions
   TEST_ASSERT_EQUAL(ScannerMode::REGISTER_TRACKS, app.getScannerMode());
-  TEST_ASSERT_EQUAL(true, app.getLed1State());
-  TEST_ASSERT_EQUAL(false, app.getLed2State());
+  TEST_ASSERT_EQUAL(true, app.getAccessory1State());
+  TEST_ASSERT_EQUAL(false, app.getAccessory2State());
   TEST_ASSERT_EQUAL(true, app.getAutoState());
   TEST_ASSERT_EQUAL(500, app.getUserSpeed());
   TEST_ASSERT_EQUAL(1500, app.getRampTime());
@@ -57,8 +57,8 @@ void test_CondensedJsonRoundTrip() {
 
   // 1. Set Initial State
   app.setScannerMode(ScannerMode::REGISTER_TRACKS);
-  app.setLed1State(false);
-  app.setLed2State(true);
+  app.setAccessory1State(false);
+  app.setAccessory2State(true);
   app.setAutoState(false);
   app.setUserSpeed(250);
   app.setRampTime(0);
@@ -78,8 +78,8 @@ void test_CondensedJsonRoundTrip() {
 
   // 4. Assertions
   TEST_ASSERT_EQUAL(ScannerMode::REGISTER_TRACKS, app.getScannerMode());
-  TEST_ASSERT_EQUAL(false, app.getLed1State());
-  TEST_ASSERT_EQUAL(true, app.getLed2State());
+  TEST_ASSERT_EQUAL(false, app.getAccessory1State());
+  TEST_ASSERT_EQUAL(true, app.getAccessory2State());
   TEST_ASSERT_EQUAL(false, app.getAutoState());
   TEST_ASSERT_EQUAL(250, app.getUserSpeed());
   TEST_ASSERT_EQUAL(0, app.getRampTime());

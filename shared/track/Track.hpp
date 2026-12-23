@@ -40,6 +40,8 @@ class Track {
 
       direction =
           obj["direction"].is<bool>() ? obj["direction"].as<bool>() : false;
+      activeDirection =
+          obj["activeDirection"].is<bool>() ? obj["activeDirection"].as<bool>() : false;
 
       branchAngle =
           obj["branchAngle"].is<float>() ? obj["branchAngle"].as<float>() : 0;
@@ -89,6 +91,8 @@ class Track {
 
     obj["direction"] = direction;
 
+    obj["activeDirection"] = activeDirection;
+
     obj["branchAngle"] = branchAngle;
 
     obj["branchRadius"] = branchRadius;
@@ -98,6 +102,8 @@ class Track {
     obj["type"] = trackTypeToString(trackType);
 
     obj["positioned"] = positioned;
+
+    obj["occupied"] = occupied;
 
     JsonArray tagsArray = obj["tags"].to<JsonArray>();
 
@@ -124,7 +130,7 @@ class Track {
   }
 
   Track(TrackType type, float length, float radius, float branchAngle,
-        float branchRadius, float branchLength, bool direction,
+        float branchRadius, float branchLength, bool direction, bool activeDirection,
         Uid entranceAUid, Uid exitAUid, Uid entranceBUid = Uid(),
         Uid exitBUid = Uid(), bool dontAdd = false,
         Uid connectEntranceAUid = Uid(), Uid connectExitAUid = Uid(),
@@ -137,6 +143,8 @@ class Track {
     this->direction = direction;
     this->trackType = type;
     this->include = !dontAdd;
+    this->activeDirection = activeDirection;
+    this->occupied=  false;
 
     this->positioned = false;
     tags.addTag(Tag(entranceAUid, connectEntranceAUid, Point()));
@@ -161,6 +169,8 @@ class Track {
 
       direction = obj["d"].is<bool>() ? obj["d"].as<bool>() : false;
 
+      activeDirection = obj["ad"].is<bool>() ? obj["ad"].as<bool>() : false;
+
       branchAngle = obj["a"].is<float>() ? obj["a"].as<float>() : 0;
 
       branchRadius = obj["h"].is<float>() ? obj["h"].as<float>() : 0;
@@ -170,6 +180,11 @@ class Track {
       // Track type
 
       trackType = obj["t"].as<TrackType>();
+
+      occupied = obj["oc"].is<bool>() ? obj["oc"].as<bool>() : false;
+
+
+
       // UID objects
 
       JsonArray tagsArray = obj["g"].as<JsonArray>();
@@ -208,6 +223,8 @@ class Track {
 
     obj["d"] = direction;
 
+    obj["ad"] = activeDirection;
+
     obj["a"] = branchAngle;
 
     obj["h"] = branchRadius;
@@ -215,6 +232,8 @@ class Track {
     obj["o"] = branchLength;
 
     obj["t"] = trackType;
+
+    obj["oc"] = occupied;
 
     JsonArray tagsArray = obj["g"].to<JsonArray>();
 
@@ -250,8 +269,15 @@ class Track {
   void setPositioned(bool positioned_) { positioned = positioned_; }
   const bool getPositioned() const { return positioned; }
 
+  void setOccupied(bool occupied_) { occupied = occupied_; }
+  const bool getOccupied() const { return occupied; }
+
+
   void setDirection(bool direction_) { direction = direction_; }
   const bool getDirection() const { return direction; }
+
+   void setActiveDirection(bool activeDirection_) { activeDirection = activeDirection_; }
+  const bool getActiveDirection() const { return activeDirection; }
 
   void setInclude(bool include_) { include = include_; }
   const bool getInclude() const { return include; }
@@ -264,6 +290,8 @@ class Track {
   Tags& getTags() { return tags; }
 
   const Tags& getTags() const { return tags; }
+
+  
   // Equality operator for comparing two Track objects
   bool operator==(const Track& other) const {
     if (!areFloatsEqual(trackType, other.trackType)) {
@@ -287,12 +315,19 @@ class Track {
     if (direction != other.direction) {
       return false;
     }
+    if (activeDirection != other.activeDirection) {
+      return false;
+    }
     if (include != other.include) {
       return false;
     }
     if (positioned != other.positioned) {
       return false;
     }
+     if (occupied != other.occupied) {
+      return false;
+    }
+
 
     // Compare tags
     if (tags != other.tags) {
@@ -538,9 +573,13 @@ class Track {
 
   //  todo remove direction just use an angle measure?
 
+  bool activeDirection = false; //indicate which direction switch is actuated
+
   bool direction = false;
 
   bool positioned = false;
+
+  bool occupied = false; 
   TrackType trackType = STRAIGHT;
 
 

@@ -6,8 +6,8 @@
 // HARDWARE
 // =====================================================
 
-constexpr int LED1_PIN = 27;
-constexpr int LED2_PIN = 26;
+constexpr int ACCESSORY1_PIN = 27;
+constexpr int ACCESSORY2_PIN = 26;
 
 // MOTOR
 constexpr int ENA = 13;
@@ -26,7 +26,6 @@ constexpr uint16_t WEB_SERVER_PORT = 80;
 
 constexpr size_t SERIAL_BUFFER_SIZE = 12000;
 
-
 // ============================================================
 // I2S configuration
 // ============================================================
@@ -34,7 +33,3 @@ constexpr size_t SERIAL_BUFFER_SIZE = 12000;
 constexpr int I2S_BCLK = 33;
 constexpr int I2S_WS = 32;
 constexpr int I2S_DOUT = 23;
-
-
-
-
