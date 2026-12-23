@@ -8,6 +8,8 @@
 
 constexpr int ACCESSORY1_PIN = 27;
 constexpr int ACCESSORY2_PIN = 26;
+constexpr int ACCESSORY3_PIN = 25;
+constexpr int ACCESSORY4_PIN = 15;
 
 // MOTOR
 constexpr int ENA = 13;

@@ -26,7 +26,7 @@ void TrackScanner::begin() {
   Uid emptyUid;
 
   app.setTemplateTrack(*trackMap.createTrack(CURVED, length, diameter / 2, 0, 0,
-                                             0, true, emptyUid, emptyUid,
+                                             0, true, true, emptyUid, emptyUid,
                                              emptyUid, emptyUid, true));
 
   firstTagUid.clear();
@@ -44,14 +44,14 @@ void TrackScanner::begin() {
 void TrackScanner::processScans() {
   // TODO maybe want this else where? or have another var that when present
   // overrides userspeed in motor controls
-  app.setTargetSpeed(app.getUserSpeed());
+  app.getCurrentTrain()->setTargetSpeed(app.getCurrentTrain()->getUserSpeed());
 
   if (!nfcEnabled) {
     return;
   }
-  // if (app.getScannerMode() == NORMAL) {
+  // if (app.getCurrentTrain()->getScannerMode() == NORMAL) {
   // }
-  if (app.getScannerMode() == PATH_FINDING) {
+  if (app.getCurrentTrain()->getScannerMode() == PATH_FINDING) {
     pathFind();
   }
   JsonDocument doc;
@@ -64,20 +64,22 @@ void TrackScanner::processScans() {
   NFCReadResult nfcReadResults = nfc.readNFC(uid, tagJson);
 
   if (nfcReadResults == NFC_READ_FAILED || !uid.isValid()) {
-    // app.setScannerStatusLabelText("Nfc Read failed");
+    // app.getCurrentTrain()->setScannerStatusLabelText("Nfc Read failed");
 
     return;
   }
 
   trackLocation(uid);
   // has found a uid dont know if it got the jason tho
-  // if (app.getScannerMode() != PATH_FINDING || app.getScannerMode() != NORMAL)
-  // { app.setRampTime(0); app.setTargetSpeed(0);
+  // if (app.getCurrentTrain()->getScannerMode() != PATH_FINDING ||
+  // app.getCurrentTrain()->getScannerMode() != NORMAL) {
+  // app.getCurrentTrain()->setRampTime(0);
+  // app.getCurrentTrain()->setTargetSpeed(0);
   // }
 
-  if (app.getScannerMode() == REGISTER_TRACKS &&
+  if (app.getCurrentTrain()->getScannerMode() == REGISTER_TRACKS &&
       nfcReadResults != NFC_READ_DUPLICATE) {
-    // app.setScannerStatusLabelText("Nfc tag read");
+    // app.getCurrentTrain()->setScannerStatusLabelText("Nfc tag read");
     Serial.println("track type");
     Serial.println(app.getTemplateTrack()->getTrackType());
 
@@ -89,22 +91,22 @@ void TrackScanner::processScans() {
     return;
   }
 
-  if (app.getScannerMode() == WRITING_TRACKS) {
-    // app.setScannerStatusLabelText("Writing nfc tag");
+  if (app.getCurrentTrain()->getScannerMode() == WRITING_TRACKS) {
+    // app.getCurrentTrain()->setScannerStatusLabelText("Writing nfc tag");
     Serial.println("write tag");
 
     writeTag(uid, tagJson);
-    // app.setTargetSpeed(app.getUserSpeed());
+    // app.getCurrentTrain()->setTargetSpeed(app.getCurrentTrain()->getUserSpeed());
     return;
   }
 
-  if (app.getScannerMode() == SCANNING_TRACKS &&
+  if (app.getCurrentTrain()->getScannerMode() == SCANNING_TRACKS &&
       nfcReadResults == NFC_READ_SUCCESS) {
-    // app.setScannerStatusLabelText("Nfc tag read");
+    // app.getCurrentTrain()->setScannerStatusLabelText("Nfc tag read");
     // Serial.println("scanning track");
 
     addTrack(uid, tagJson);
-    // app.setTargetSpeed(app.getUserSpeed());
+    // app.getCurrentTrain()->setTargetSpeed(app.getCurrentTrain()->getUserSpeed());
 
     return;
   }
@@ -126,49 +128,51 @@ void TrackScanner::pathFind() {
     startUid = backwardsUid;
   }
 
-  int setSpeed = app.getUserSpeed();
+  int setSpeed = app.getCurrentTrain()->getUserSpeed();
 
   if (!isDuplicate(startUid, previousUid)) {
     Serial.println("Finding path:");
-    app.getPath().clear();
-    pathFinder.findPath(startUid, app.getDestinationUid(), app.getPath());
+    app.getCurrentTrain()->getPath().clear();
+    pathFinder.findPath(startUid, app.getCurrentTrain()->getDestinationUid(),
+                        app.getCurrentTrain()->getPath());
   }
-  if (!app.getPath().empty()) {
+  if (!app.getCurrentTrain()->getPath().empty()) {
     Serial.println("Path found:");
-    for (const Uid& uid : app.getPath()) {
+    for (const Uid& uid : app.getCurrentTrain()->getPath()) {
       Serial.println(uid.toString());
     }
     String context = "Path found";
-    if (forwardsUid.isValid() && app.getPath()[0].equals(forwardsUid)) {
+    if (forwardsUid.isValid() &&
+        app.getCurrentTrain()->getPath()[0].equals(forwardsUid)) {
       // go forward
 
-      app.setTargetSpeed(setSpeed);
+      app.getCurrentTrain()->setTargetSpeed(setSpeed);
       context += "->";
 
     } else if (backwardsUid.isValid() &&
-               app.getPath()[0].equals(backwardsUid)) {
+               app.getCurrentTrain()->getPath()[0].equals(backwardsUid)) {
       // go backwards
       context += "<-";
 
-      app.setTargetSpeed(-setSpeed);
+      app.getCurrentTrain()->setTargetSpeed(-setSpeed);
     }
-    app.setPathFinderStatusText(context);
+    app.getCurrentTrain()->setPathFinderStatusText(context);
 
-    for (const Uid& uid : app.getPath()) {
+    for (const Uid& uid : app.getCurrentTrain()->getPath()) {
       Serial.println(uid.toString());
     }
 
   } else {
-    app.setPathFinderStatusText("No path exists.");
+    app.getCurrentTrain()->setPathFinderStatusText("No path exists.");
   }
   //  write these functions
-  // if we have a destination tag app.getDestinationUid() then we calculate
-  // the path using PathFinder and use location data to decide if we should
-  // move forwards or backwards
+  // if we have a destination tag app.getCurrentTrain()->getDestinationUid()
+  // then we calculate the path using PathFinder and use location data to decide
+  // if we should move forwards or backwards
 }
 void TrackScanner::trackLocation(const Uid& uid) {
-  app.setCurrentUid(uid);
-  if (app.getCurrentSpeed() > 0) {
+  app.getCurrentTrain()->setCurrentUid(uid);
+  if (app.getCurrentTrain()->getCurrentSpeed() > 0) {
     // going forwards
     backwardsUid = uid;
     if (forwardsUid.equals(backwardsUid)) {
@@ -191,22 +195,27 @@ void TrackScanner::trackLocation(const Uid& uid) {
 // ============================================================================
 
 void TrackScanner::writeTag(const Uid& uid, JsonObject& jsonTag) {
-  if (app.getPreviousScannerMode() != WRITING_TRACKS) {
-    app.setScannerStatusLabelText("switching back to writing");
-    app.setScannerMode(WRITING_TRACKS);
+  if (app.getCurrentTrain()->getPreviousScannerMode() != WRITING_TRACKS) {
+    app.getCurrentTrain()->setScannerStatusLabelText(
+        "switching back to writing");
+    app.getCurrentTrain()->setScannerMode(WRITING_TRACKS);
   }
   if (haveFirstTag && app.getTemplateTrack()->getTrackType() != STATION) {
-    app.setScannerStatusLabelText("ERROR: Scan the second tag first.");
+    app.getCurrentTrain()->setScannerStatusLabelText(
+        "ERROR: Scan the second tag first.");
 
-    app.setScannerMode(app.getPreviousScannerMode());
+    app.getCurrentTrain()->setScannerMode(
+        app.getCurrentTrain()->getPreviousScannerMode());
 
     return;
   }
 
   if (internalTracks.size() == 0) {
-    app.setScannerStatusLabelText("ERROR: No tracks have been created.");
+    app.getCurrentTrain()->setScannerStatusLabelText(
+        "ERROR: No tracks have been created.");
 
-    app.setScannerMode(app.getPreviousScannerMode());
+    app.getCurrentTrain()->setScannerMode(
+        app.getCurrentTrain()->getPreviousScannerMode());
 
     return;
   }
@@ -224,7 +233,7 @@ void TrackScanner::writeTag(const Uid& uid, JsonObject& jsonTag) {
   if (nfcWriteResults == NFC_WRITE_SUCCESS) {
     String successMessage = "Written";
     successMessage += uid.toString();
-    app.setScannerStatusLabelText(successMessage);
+    app.getCurrentTrain()->setScannerStatusLabelText(successMessage);
 
   } else if (nfcWriteResults != NFC_WRITE_DUPLICATE) {
     Serial.println("Failed to write.");
@@ -236,10 +245,11 @@ void TrackScanner::writeTag(const Uid& uid, JsonObject& jsonTag) {
 // ============================================================================
 
 void TrackScanner::addTrack(const Uid& uid, JsonObject& jsonTag) {
-  if (app.getPreviousScannerMode() != SCANNING_TRACKS) {
+  if (app.getCurrentTrain()->getPreviousScannerMode() != SCANNING_TRACKS) {
     // Todo add a restart button for this
-    app.setScannerStatusLabelText("switching back to scanning");
-    app.setScannerMode(SCANNING_TRACKS);
+    app.getCurrentTrain()->setScannerStatusLabelText(
+        "switching back to scanning");
+    app.getCurrentTrain()->setScannerMode(SCANNING_TRACKS);
     internalTracks.clear();
     // Todo might cause error???
     firstTagUid.clear();
@@ -250,7 +260,8 @@ void TrackScanner::addTrack(const Uid& uid, JsonObject& jsonTag) {
   // Serial.println("Scanning track");
 
   if (jsonTag.size() == 0) {
-    app.setScannerStatusLabelText("Track scanner failed to add track");
+    app.getCurrentTrain()->setScannerStatusLabelText(
+        "Track scanner failed to add track");
     Serial.println("json tag empty cant make track");
     return;
   }
@@ -264,10 +275,10 @@ void TrackScanner::addTrack(const Uid& uid, JsonObject& jsonTag) {
 
     if (!newTrack.fromCondensedJson(jsonTag)) {
       Serial.println("[SCAN ERROR] Failed to parse track JSON");
-      app.setScannerStatusLabelText("Failed to parse track");
+      app.getCurrentTrain()->setScannerStatusLabelText("Failed to parse track");
       return;
     }
-      app.setScannerStatusLabelText("Adding Track");
+    app.getCurrentTrain()->setScannerStatusLabelText("Adding Track");
 
     app.getCurrentTracks()->addTrack(newTrack);
 
@@ -278,7 +289,6 @@ void TrackScanner::addTrack(const Uid& uid, JsonObject& jsonTag) {
       return;
     }
   }
-
 
   // ============================================================
   // First connection tag
@@ -307,7 +317,8 @@ void TrackScanner::addTrack(const Uid& uid, JsonObject& jsonTag) {
     Tag* tagCurrent = app.getCurrentTracks()->findTagByUid(uid);
 
     if (!tagConnection || !tagCurrent) {
-      app.setScannerStatusLabelText("Failed To Connect Tracks");
+      app.getCurrentTrain()->setScannerStatusLabelText(
+          "Failed To Connect Tracks");
 
       Serial.println("Could not find connection tag.");
 
@@ -315,18 +326,20 @@ void TrackScanner::addTrack(const Uid& uid, JsonObject& jsonTag) {
       return;
     }
 
-    app.setScannerStatusLabelText("Adding Track and connection tags");
+    app.getCurrentTrain()->setScannerStatusLabelText(
+        "Adding Track and connection tags");
 
     trackMap.connectTags(tagConnection, tagCurrent);
     if (scannedTrack->getTrackType() == STATION) {
-      app.setScannerStatusLabelText("Adding Station");
+      app.getCurrentTrain()->setScannerStatusLabelText("Adding Station");
 
       Serial.println("skipping clear because is station");
       // stations should just be added and connected but not mess with rest
       // of track setup
       return;
     }
-    app.setScannerStatusLabelText("Adding Track and connection tags");
+    app.getCurrentTrain()->setScannerStatusLabelText(
+        "Adding Track and connection tags");
 
     connectionTagUid.clear();
 
@@ -358,17 +371,19 @@ bool TrackScanner::isDuplicate(const Uid& uid, Uid& previousScannedUid) {
   return true;
 }
 void TrackScanner::registerScannedTracks(const Uid& uid) {
-  if (app.getPreviousScannerMode() != REGISTER_TRACKS) {
+  if (app.getCurrentTrain()->getPreviousScannerMode() != REGISTER_TRACKS) {
     // Todo add a restart button for this
-    app.setScannerStatusLabelText("switching back to register");
-    app.setScannerMode(REGISTER_TRACKS);
+    app.getCurrentTrain()->setScannerStatusLabelText(
+        "switching back to register");
+    app.getCurrentTrain()->setScannerMode(REGISTER_TRACKS);
     internalTracks.clear();
     // Todo might cause error???
     firstTagUid.clear();
     haveFirstTag = false;
   }
   if (!app.getTemplateTrack()) {
-    app.setScannerStatusLabelText("Error: Failed To Register Tracks");
+    app.getCurrentTrain()->setScannerStatusLabelText(
+        "Error: Failed To Register Tracks");
 
     Serial.println("ERROR: No template track.");
     return;
@@ -396,13 +411,15 @@ void TrackScanner::registerScannedTracks(const Uid& uid) {
       createTrackFromTemplate(uid);
       Serial.println();
       Serial.println("Scan the first tag of the next Station.");
-      app.setScannerStatusLabelText("Scan the first tag of the next Station.");
+      app.getCurrentTrain()->setScannerStatusLabelText(
+          "Scan the first tag of the next Station.");
       return;
     }
 
     Serial.println();
     Serial.println("Scan the second tag.");
-    app.setScannerStatusLabelText("Success: scan second tag");
+    app.getCurrentTrain()->setScannerStatusLabelText(
+        "Success: scan second tag");
 
     return;
   }
@@ -420,7 +437,7 @@ void TrackScanner::registerScannedTracks(const Uid& uid) {
   // Second tag
   // ----------------------------------------------------------
 
-  app.setScannerStatusLabelText("Second tag detected.");
+  app.getCurrentTrain()->setScannerStatusLabelText("Second tag detected.");
 
   // TODO:
   // Need to have it be able to select which UID
@@ -434,7 +451,8 @@ void TrackScanner::registerScannedTracks(const Uid& uid) {
 
   Serial.println();
   Serial.println("Scan the first tag of the next track.");
-  app.setScannerStatusLabelText("Scan the first tag of the next track.");
+  app.getCurrentTrain()->setScannerStatusLabelText(
+      "Scan the first tag of the next track.");
 }
 
 void TrackScanner::createTrackFromTemplate(const Uid& uid) {
@@ -444,8 +462,8 @@ void TrackScanner::createTrackFromTemplate(const Uid& uid) {
       templateTrack->getTrackType(), templateTrack->getLength(),
       templateTrack->getRadius(), templateTrack->getBranchAngle(),
       templateTrack->getBranchLength(), templateTrack->getBranchRadius(),
-      templateTrack->getDirection(), firstTagUid, uid, emptyUid, emptyUid,
-      true);
+      templateTrack->getDirection(), templateTrack->getActiveDirection(),
+      firstTagUid, uid, emptyUid, emptyUid, true);
   internalTracks.addTrack(*track);
   firstTagUid.clear();
   haveFirstTag = false;
@@ -467,7 +485,8 @@ bool TrackScanner::writeTrackForTag(const Uid& uid, JsonObject& jsonTag) {
   if (!track) {
     Serial.println();
     Serial.println("Tag was not found in the track list.");
-    app.setScannerStatusLabelText("Error: can't write to unkown track");
+    app.getCurrentTrain()->setScannerStatusLabelText(
+        "Error: can't write to unkown track");
 
     return false;
   }
@@ -495,7 +514,7 @@ void TrackScanner::processSerial() {
     Uid emptyUid;
 
     app.setTemplateTrack(*trackMap.createTrack(STRAIGHT, length, 0, 0, 0, 0,
-                                               true, emptyUid, emptyUid,
+                                               true, true, emptyUid, emptyUid,
                                                emptyUid, emptyUid, true));
 
   } else if (command == 'C' || command == 'c') {
@@ -504,40 +523,40 @@ void TrackScanner::processSerial() {
     float length = (diameter * M_PI) / 8;
     Uid emptyUid;
 
-    app.setTemplateTrack(*trackMap.createTrack(CURVED, length, diameter / 2, 0,
-                                               0, 0, true, emptyUid, emptyUid,
-                                               emptyUid, emptyUid, true));
+    app.setTemplateTrack(
+        *trackMap.createTrack(CURVED, length, diameter / 2, 0, 0, 0, true, true,
+                              emptyUid, emptyUid, emptyUid, emptyUid, true));
   } else if (command == 'T' || command == 't') {
     Serial.println("station");
     Uid emptyUid;
 
     app.setTemplateTrack(*trackMap.createTrack(STATION, 0, 0, 0, 0, 0, true,
-                                               emptyUid, emptyUid, emptyUid,
-                                               emptyUid, true));
+                                               true, emptyUid, emptyUid,
+                                               emptyUid, emptyUid, true));
 
   } else if (command == 'R' || command == 'r') {
     Serial.println("register mode");
 
-    app.setScannerMode(REGISTER_TRACKS);
+    app.getCurrentTrain()->setScannerMode(REGISTER_TRACKS);
 
   } else if (command == 'G' || command == 'g') {
     Serial.println("scanning mode");
 
-    app.setScannerMode(SCANNING_TRACKS);
+    app.getCurrentTrain()->setScannerMode(SCANNING_TRACKS);
 
   } else if (command == 'D' || command == 'd') {
     Serial.println("writing mode");
 
-    app.setScannerMode(WRITING_TRACKS);
+    app.getCurrentTrain()->setScannerMode(WRITING_TRACKS);
   } else if (command == '+') {
     Serial.println("increase min pwm");
-    app.setMinPwm(app.getMinPwm() + 10);
+    app.getCurrentTrain()->setMinPwm(app.getCurrentTrain()->getMinPwm() + 10);
 
-    Serial.println(app.getMinPwm());
+    Serial.println(app.getCurrentTrain()->getMinPwm());
   } else if (command == '-') {
     Serial.println("decrease min pwm");
-    app.setMinPwm(app.getMinPwm() - 10);
+    app.getCurrentTrain()->setMinPwm(app.getCurrentTrain()->getMinPwm() - 10);
 
-    Serial.println(app.getMinPwm());
+    Serial.println(app.getCurrentTrain()->getMinPwm());
   }
 }

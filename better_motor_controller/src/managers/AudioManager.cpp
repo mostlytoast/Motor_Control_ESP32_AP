@@ -14,8 +14,8 @@ void AudioManager::setupAudio() {
 
   player.stopAll();
 
-  player.setVolume(ambianceSound, app.getAmbianceSoundVolume());
-  player.setVolume(movementSound, app.getMovementSoundVolume());
+  player.setVolume(ambianceSound, app.getCurrentTrain()->getAmbianceSoundVolume());
+  player.setVolume(movementSound, app.getCurrentTrain()->getMovementSoundVolume());
 }
 
 void AudioManager::updateAudioState() {
@@ -24,8 +24,8 @@ void AudioManager::updateAudioState() {
 }
 
 void AudioManager::updateAmbianceAudioState() {
-  player.setVolume(ambianceSound, app.getAmbianceSoundVolume());
-  if (app.getAmbianceAudioState()) {
+  player.setVolume(ambianceSound, app.getCurrentTrain()->getAmbianceSoundVolume());
+  if (app.getCurrentTrain()->getAmbianceAudioState()) {
     if (!player.isPlaying(ambianceSound)) {
       if (player.resume(ambianceSound)) {
         Serial.println("AMBIANCE AUDIO ON");
@@ -42,10 +42,10 @@ void AudioManager::updateAmbianceAudioState() {
 }
 
 void AudioManager::updateMovementAudioState() {
-  player.setVolume(movementSound, app.getMovementSoundVolume());
+  player.setVolume(movementSound, app.getCurrentTrain()->getMovementSoundVolume());
 
-  const float speed = std::abs((app.getCurrentSpeed()));
-  if (app.getMovementAudioState() && speed != 0) {
+  const float speed = std::abs((app.getCurrentTrain()->getCurrentSpeed()));
+  if (app.getCurrentTrain()->getMovementAudioState() && speed != 0) {
     if (!player.isPlaying(movementSound)) {
       if (player.resume(movementSound)) {
         Serial.println("MOVEMENT AUDIO ON");
@@ -63,11 +63,11 @@ void AudioManager::updateMovementAudioState() {
   }
 
   player.setSpeed(movementSound,
-                  mapValue(speed, MIN_PWM, MAX_PWM, app.getLowAudioOffset(),
-                           app.getHighAudioOffset()));
+                  mapValue(speed, MIN_PWM, MAX_PWM, app.getCurrentTrain()->getLowAudioOffset(),
+                           app.getCurrentTrain()->getHighAudioOffset()));
 
   player.setPitch(movementSound,
-                  mapValue(speed, MIN_PWM, MAX_PWM, app.getHighAudioOffset(),
-                           app.getLowAudioOffset()) /
+                  mapValue(speed, MIN_PWM, MAX_PWM, app.getCurrentTrain()->getHighAudioOffset(),
+                           app.getCurrentTrain()->getLowAudioOffset()) /
                       12.0f);
 }

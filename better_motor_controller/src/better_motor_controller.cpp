@@ -24,14 +24,14 @@ void setup() {
 
   setMotor(0);
 
-  LedControl_begin();
+  accessoryControl_begin();
 
   setupWifi();
 
-  if (!espnowController.setupESPNow(getCondensedJsonFromState,
-                                    getStateFromCondensedJson,
-                                    []() { app.reset(); }, app.getName())) {
-    app.setStatusLabelText("ERROR");
+  if (!espnowController.setupESPNow(
+          toCondensedJson, fromCondensedJson, []() { app.reset(); },
+          app.getCurrentTrain()->getName())) {
+    app.getCurrentTrain()->setStatusLabelText("ERROR");
   }
 
   WebServer_begin();
@@ -48,7 +48,7 @@ void setup() {
 
   if (savePrefs.load(doc)) {
     doc["state"] = nullptr;
-    getStateFromCondensedJson(doc);
+    fromCondensedJson(doc);
     Serial.println("loaded prefs");
   }
 }
@@ -80,13 +80,13 @@ void loop() {
 
   trackScanner.processSerial();
 
-  if (hasStateChanged()) {
+  if (app.getCurrentTrain()->getUpdateOptionsState()) {
     JsonDocument doc;
-    getCondensedJsonFromState(doc);
-    doc["state"] = nullptr;
+    toCondensedJson(doc);
+    doc["s"] = nullptr;
     savePrefs.save(doc);
     Serial.println("saved prefs");
-
+    app.getCurrentTrain()->setUpdateOptionsState(false);
     // save pref? make sure that track is not overwritten somehow?
     // need to save prefs for things like name audio settings and tracks
   }
@@ -94,7 +94,7 @@ void loop() {
 
   updateMotorRamp();
 
-  updateLeds();
+  updateAccessoryPins();
 
   delay(5);
 }

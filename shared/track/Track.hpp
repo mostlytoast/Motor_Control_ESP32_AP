@@ -40,8 +40,9 @@ class Track {
 
       direction =
           obj["direction"].is<bool>() ? obj["direction"].as<bool>() : false;
-      activeDirection =
-          obj["activeDirection"].is<bool>() ? obj["activeDirection"].as<bool>() : false;
+      activeDirection = obj["activeDirection"].is<bool>()
+                            ? obj["activeDirection"].as<bool>()
+                            : false;
 
       branchAngle =
           obj["branchAngle"].is<float>() ? obj["branchAngle"].as<float>() : 0;
@@ -68,8 +69,6 @@ class Track {
           }
         }
       }
-
-   
 
       return setTagPositions();
     } catch (const std::exception& e) {
@@ -130,9 +129,9 @@ class Track {
   }
 
   Track(TrackType type, float length, float radius, float branchAngle,
-        float branchRadius, float branchLength, bool direction, bool activeDirection,
-        Uid entranceAUid, Uid exitAUid, Uid entranceBUid = Uid(),
-        Uid exitBUid = Uid(), bool dontAdd = false,
+        float branchRadius, float branchLength, bool direction,
+        bool activeDirection, Uid entranceAUid, Uid exitAUid,
+        Uid entranceBUid = Uid(), Uid exitBUid = Uid(), bool dontAdd = false,
         Uid connectEntranceAUid = Uid(), Uid connectExitAUid = Uid(),
         Uid connectEntranceBUid = Uid(), Uid connectExitBUid = Uid()) {
     this->length = length;
@@ -144,7 +143,7 @@ class Track {
     this->trackType = type;
     this->include = !dontAdd;
     this->activeDirection = activeDirection;
-    this->occupied=  false;
+    this->occupied = false;
 
     this->positioned = false;
     tags.addTag(Tag(entranceAUid, connectEntranceAUid, Point()));
@@ -183,8 +182,6 @@ class Track {
 
       occupied = obj["oc"].is<bool>() ? obj["oc"].as<bool>() : false;
 
-
-
       // UID objects
 
       JsonArray tagsArray = obj["g"].as<JsonArray>();
@@ -206,7 +203,6 @@ class Track {
       //   return false;
       // }
 
-    
       return setTagPositions();
 
     } catch (const std::exception& e) {
@@ -238,8 +234,8 @@ class Track {
     JsonArray tagsArray = obj["g"].to<JsonArray>();
 
     for (int i = 0; i < tags.size(); i++) {
-      JsonObject obj = tagsArray.add<JsonObject>();
-      tags[i].toCondensedJson(obj);
+      JsonObject arrayObject = tagsArray.add<JsonObject>();
+      tags[i].toCondensedJson(arrayObject);
     }
   }
 
@@ -272,11 +268,12 @@ class Track {
   void setOccupied(bool occupied_) { occupied = occupied_; }
   const bool getOccupied() const { return occupied; }
 
-
   void setDirection(bool direction_) { direction = direction_; }
   const bool getDirection() const { return direction; }
 
-   void setActiveDirection(bool activeDirection_) { activeDirection = activeDirection_; }
+  void setActiveDirection(bool activeDirection_) {
+    activeDirection = activeDirection_;
+  }
   const bool getActiveDirection() const { return activeDirection; }
 
   void setInclude(bool include_) { include = include_; }
@@ -291,7 +288,6 @@ class Track {
 
   const Tags& getTags() const { return tags; }
 
-  
   // Equality operator for comparing two Track objects
   bool operator==(const Track& other) const {
     if (!areFloatsEqual(trackType, other.trackType)) {
@@ -324,10 +320,9 @@ class Track {
     if (positioned != other.positioned) {
       return false;
     }
-     if (occupied != other.occupied) {
+    if (occupied != other.occupied) {
       return false;
     }
-
 
     // Compare tags
     if (tags != other.tags) {
@@ -375,12 +370,12 @@ class Track {
    * Returns a simple string representation of the track for quick debugging.
    * Call this using: Serial.println(track.toString());
    */
-  std::string toString() const {
+  String toString() const {
     // printTrack();
-    return "Track: " + std::string(trackTypeToString(trackType)) +
-           " | Len: " + std::to_string(length) +
-           " | Rad: " + std::to_string(radius) +
-           " | Dir: " + std::string(direction ? "CW" : "CCW");
+    return String("Track: ") + String(trackTypeToString(trackType)) +
+           String(" | Len: ") + String(length) + String(" | Rad: ") +
+           String(radius) + String(" | Dir: ") +
+           String(direction ? "CW" : "CCW");
   }
 
   const char* trackTypeToString() const { return trackTypeToString(trackType); }
@@ -417,7 +412,8 @@ class Track {
    * @param destinationTag
    */
   void calculatePoseFromSourceTag(Tag& sourceTag, Tag* destinationTag) {
-    // TODO find way to make station be positioned relative to track based on if its located halfway in track or other amount?
+    // TODO find way to make station be positioned relative to track based on if
+    // its located halfway in track or other amount?
     if (destinationTag == nullptr) return;
 
     const Point originalDestination = destinationTag->getPoint();
@@ -438,8 +434,6 @@ class Track {
   }
 
  private:
-
-
   void setCurveOrStraightPose(Tag& entranceTag, Tag& exitTag, float length_,
                               float radius_) {
     entranceTag.addInternalConnectedTagUid(exitTag.getUid());
@@ -551,7 +545,6 @@ class Track {
     return true;
   }
 
-
   float angle = 0.0;
   float length = 0.0;
   float radius = 0.0;
@@ -573,15 +566,14 @@ class Track {
 
   //  todo remove direction just use an angle measure?
 
-  bool activeDirection = false; //indicate which direction switch is actuated
+  bool activeDirection = false;  // indicate which direction switch is actuated
 
   bool direction = false;
 
   bool positioned = false;
 
-  bool occupied = false; 
+  bool occupied = false;
   TrackType trackType = STRAIGHT;
-
 
   Tags tags;
 

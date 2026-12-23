@@ -81,6 +81,23 @@ class Uids {
 
   bool operator!=(const Uids& other) const { return !(*this == other); }
 
+  void toCondensedJson(JsonObject& obj) const {
+    JsonArray uidArray = obj["us"].to<JsonArray>();
+
+    for (int i = 0; i < uids.size(); i++) {
+      uidArray.add(uids[i].toString());
+    }
+  }
+
+  void fromCondensedJson(JsonObject& obj) const {
+    JsonArray uidArray = obj["us"].to<JsonArray>();
+
+    for (int i = 0; i < uidArray.size(); i++) {
+      // TODO get working
+      // uids.emplace_back(Uid(uidArray[i]));
+    }
+  }
+
  private:
   static constexpr uint8_t MAX_UIDS = 100;
 

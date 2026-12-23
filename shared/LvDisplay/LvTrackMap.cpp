@@ -72,7 +72,7 @@ LvTrackMap::LvTrackMap(lv_obj_t* parent,
       grid_cont, "Print",
       [this]() {
         JsonDocument outputDoc;
-        getJsonFromState(outputDoc);
+        toJson(outputDoc);
         String outputString;
         serializeJson(outputDoc, Serial);
       },
@@ -144,13 +144,13 @@ void LvTrackMap::setConfig(const Config& config) {
 }
 
 void LvTrackMap::togglePathFind() {
-  if (app.getScannerMode() == PATH_FINDING &&
-      app.getPreviousScannerMode() != PATH_FINDING) {
-    app.setScannerMode(app.getPreviousScannerMode());
-  } else if (app.getScannerMode() == PATH_FINDING) {
-    app.setScannerMode(SCANNING_TRACKS);
+  if (app.getCurrentTrain()->getScannerMode() == PATH_FINDING &&
+      app.getCurrentTrain()->getPreviousScannerMode() != PATH_FINDING) {
+    app.getCurrentTrain()->setScannerMode(app.getCurrentTrain()->getPreviousScannerMode());
+  } else if (app.getCurrentTrain()->getScannerMode() == PATH_FINDING) {
+    app.getCurrentTrain()->setScannerMode(SCANNING_TRACKS);
   } else {
-    app.setScannerMode(PATH_FINDING);
+    app.getCurrentTrain()->setScannerMode(PATH_FINDING);
   }
   refreshAndSend();
 }
@@ -174,7 +174,7 @@ void LvTrackMap::refreshAndSend() {
 // ============================================================
 void LvTrackMap::updateAutoLabel() {
   sharedDisplay.setLabelText(auto_label_,
-                             app.getPathFinderStatusText().c_str());
+                             app.getCurrentTrain()->getPathFinderStatusText().c_str());
 }
 
 Tracks pastTracks;
@@ -390,9 +390,9 @@ void LvTrackMap::drawEvent(lv_event_t* e) {
   for (const Track& track : *tracks) {
     self->drawTrack(layer, track, index++);
   }
-  if (tracks->findTagByUid(app.getCurrentUid()) != nullptr) {
+  if (tracks->findTagByUid(app.getCurrentTrain()->getCurrentUid()) != nullptr) {
     const Point point =
-        self->worldToMap(tracks->findTagByUid(app.getCurrentUid())->getPoint());
+        self->worldToMap(tracks->findTagByUid(app.getCurrentTrain()->getCurrentUid())->getPoint());
     // TODO make drawTrain function where it draws rectangle of train
     // TODO have to add suppport for having a point x% of the way through a
     // track so we can have constant train monitoring
@@ -405,8 +405,8 @@ void LvTrackMap::drawEvent(lv_event_t* e) {
 // ============================================================
 
 lv_color_t generateColorForTrack(Tag tagA, Tag tagB) {
-  bool inPath = app.getPath().findUid(tagA.getUid()) ||
-                app.getPath().findUid(tagB.getUid());
+  bool inPath = app.getCurrentTrain()->getPath().findUid(tagA.getUid()) ||
+                app.getCurrentTrain()->getPath().findUid(tagB.getUid());
   return lv_color_hex(inPath ? colorConfig.pathColor : colorConfig.trackColor);
 }
 void LvTrackMap::drawTrack(lv_layer_t* layer, const Track& track,
@@ -498,11 +498,11 @@ void LvTrackMap::createTagHitBox(const Uid destinationUid, const Point point) {
       hitBoxLayer_, cx, cy, config_.tagRadius * 4,
       [this, destinationUid]() {
         Serial.println("touch hitbox");
-        app.setDestinationUid(destinationUid);
+        app.getCurrentTrain()->setDestinationUid(destinationUid);
         refreshAndSend();
       },
       [this, destinationUid]() {
-        return app.getDestinationUid().equals(destinationUid);
+        return app.getCurrentTrain()->getDestinationUid().equals(destinationUid);
       });
 }
 void LvTrackMap::calculatePointsForCurvedOrStraight(

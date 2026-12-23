@@ -7,22 +7,23 @@
 Uid pastUid;
 bool hasPastUid = false;
 
-void addAndConnectTrack(TrackType type, float length, float radius,
-                        float branchAngle, float branchLength,
-                        float branchRadius, bool direction) {
-  Uid uidA;
-  uidA.random();
-  Uid uidB;
-  uidB.random();
-  trackMap.createTrack(type, length, radius, branchAngle, branchLength,
-                       branchRadius, direction, uidA, uidB);
-  if (!hasPastUid) {
-    pastUid = uidB;
-    hasPastUid = true;
-  } else {
-    trackMap.connectUid(pastUid, uidB);
-  }
-}
+// void addAndConnectTrack(TrackType type, float length, float radius,
+//                         float branchAngle, float branchLength,
+//                         float branchRadius, bool direction, bool activeDirection) {
+//   Uid uidA;
+//   uidA.random();
+//   Uid uidB;
+//   uidB.random();
+//   trackMap.createTrack(type, length, radius, branchAngle, branchLength,
+//                        branchRadius, direction, activeDirection, uidA, uidB);
+//   if (!hasPastUid) {
+//     pastUid = uidB;
+//     hasPastUid = true;
+//   } else {
+//     trackMap.connectUid(pastUid, uidB);
+//   }
+// }
+
 void setup() {
   Serial.begin(115200);
 

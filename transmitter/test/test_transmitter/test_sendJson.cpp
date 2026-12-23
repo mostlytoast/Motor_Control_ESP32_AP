@@ -28,7 +28,7 @@ void test_StandardJsonRoundTrip() {
 
   // 2. Convert State -> JSON
   JsonDocument doc;
-  getJsonFromState(doc);
+  toJson(doc);
 
   // Verify JSON structure (Optional but good for debugging)
   TEST_ASSERT_TRUE(doc["state"].isNull() == false);
@@ -36,7 +36,7 @@ void test_StandardJsonRoundTrip() {
   TEST_ASSERT_EQUAL(500, doc["state"]["speed"].as<int>());
 
   // 3. Convert JSON -> State
-  getStateFromJson(doc);
+  fromJson(doc);
 
   // 4. Assertions
   TEST_ASSERT_EQUAL(ScannerMode::REGISTER_TRACKS, app.getScannerMode());
@@ -46,7 +46,7 @@ void test_StandardJsonRoundTrip() {
   TEST_ASSERT_EQUAL(500, app.getUserSpeed());
   TEST_ASSERT_EQUAL(1500, app.getRampTime());
   TEST_ASSERT_EQUAL(true, app.getAudioState());
-  // TEST_ASSERT_EQUAL(std::string("Test Status"), app.getStatusLabelText());
+  // TEST_ASSERT_EQUAL(String("Test Status"), app.getStatusLabelText());
 
   printf("Standard Round Trip Passed!\n");
 }
@@ -67,14 +67,14 @@ void test_CondensedJsonRoundTrip() {
 
   // 2. Convert State -> Condensed JSON
   JsonDocument doc;
-  getCondensedJsonFromState(doc);
+  toCondensedJson(doc);
 
   // Verify Condensed Keys (s, 1, 2, a, p, r, d)
   TEST_ASSERT_EQUAL(false, doc["state"]["1"].as<bool>());  // led1
   TEST_ASSERT_EQUAL(250, doc["state"]["p"].as<int>());     // speed
 
   // 3. Convert Condensed JSON -> State
-  getStateFromCondensedJson(doc);
+  fromCondensedJson(doc);
 
   // 4. Assertions
   TEST_ASSERT_EQUAL(ScannerMode::REGISTER_TRACKS, app.getScannerMode());
@@ -84,7 +84,7 @@ void test_CondensedJsonRoundTrip() {
   TEST_ASSERT_EQUAL(250, app.getUserSpeed());
   TEST_ASSERT_EQUAL(0, app.getRampTime());
   TEST_ASSERT_EQUAL(false, app.getAudioState());
-  // TEST_ASSERT_EQUAL(std::string("System_Ready"),
+  // TEST_ASSERT_EQUAL(String("System_Ready"),
   //                   app.getScannerStatusLabelText());
 
   printf("Condensed Round Trip Passed!\n");
@@ -98,16 +98,16 @@ void test_RampEdgeCases() {
   app.setRampTime(1000);
 
   JsonDocument doc;
-  getJsonFromState(doc);
-  getStateFromJson(doc);
+  toJson(doc);
+  fromJson(doc);
 
   // The code says: if (rampSeconds < 0.0f) { rampSeconds = 0.0f; }
   // However, since we set 1000, let's test a forced negative if possible
-  // This tests the logic inside getStateFromJson
+  // This tests the logic inside fromJson
 
   // REGISTER_TRACKSly inject a negative value into the JSON document
   doc["state"]["ramp"] = -500.0f;
-  getStateFromJson(doc);
+  fromJson(doc);
 
   TEST_ASSERT_EQUAL(0, app.getRampTime());
   printf("Ramp Edge Case Passed!\n");

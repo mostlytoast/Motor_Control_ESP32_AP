@@ -71,8 +71,6 @@ void SharedDisplayCalls::actionHandlerSlider(lv_event_t* event) {
   }
 }
 
-
-
 lv_obj_t* SharedDisplayCalls::createLabel(lv_obj_t* parent,
                                           lv_color_t normalColor, int x, int y,
                                           lv_part_t part, lv_align_t align,
@@ -314,16 +312,13 @@ lv_obj_t* SharedDisplayCalls::createTagHitbox(
 
 lv_obj_t* SharedDisplayCalls::createEditableTextBox(
     lv_obj_t* parent, lv_obj_t* keyboard,
-    std::function<const char*(const char* text)> updateText, int x, int y,
-    int width, int height) {
+    std::function<std::string(const char* text)> updateText) {
   // Todo find way to give lv_pct(100) as args
   lv_obj_t* textarea = lv_textarea_create(parent);
-  lv_obj_set_align(textarea, LV_ALIGN_TOP_MID);
-  lv_obj_set_pos(textarea, x, y);
-  lv_obj_set_size(textarea, width, height);
+
   lv_textarea_set_one_line(textarea, true);
 
-  lv_textarea_set_text(textarea, updateText(""));
+  lv_textarea_set_text(textarea, updateText("").c_str());
   auto action = []() {};
   auto binding = std::make_unique<ActionBinding>(
       std::move(action), nullptr, nullptr, updateText, this, textarea, keyboard,
@@ -345,6 +340,16 @@ lv_obj_t* SharedDisplayCalls::createEditableTextBox(
   return textarea;
 }
 
+lv_obj_t* SharedDisplayCalls::createEditableTextBox(
+    lv_obj_t* parent, lv_obj_t* keyboard,
+    std::function<std::string(const char* text)> updateText, int x, int y,
+    int width, int height) {
+  lv_obj_t* textarea = createEditableTextBox(parent, keyboard, updateText);
+  lv_obj_set_align(textarea, LV_ALIGN_TOP_MID);
+  lv_obj_set_pos(textarea, x, y);
+  lv_obj_set_size(textarea, width, height);
+  return textarea;
+}
 lv_obj_t* SharedDisplayCalls::createKeyboard(lv_obj_t* parent, const char* text,
                                              int x, int y, int width,
                                              int height) {

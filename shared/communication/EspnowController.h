@@ -76,8 +76,8 @@ class EspnowController {
  public:
   using PacketSequence = decltype(ESPNowCommand{}.value);
 
-  using GetJsonFromStateCallback = void (*)(JsonDocument&);
-  using GetStateFromJsonCallback = void (*)(JsonDocument&);
+  using ToJsonCallback = void (*)(JsonDocument&);
+  using FromJsonCallback = void (*)(JsonDocument&);
   using ResetStateCallback = std::function<void()>;
 
   // Event Queue
@@ -93,8 +93,8 @@ class EspnowController {
   bool getReceiverListNeedsRefresh();
 
   // Initialization
-  bool setupESPNow(GetJsonFromStateCallback getJsonFromStateCallback_,
-                   GetStateFromJsonCallback getStateFromJsonCallback_,
+  bool setupESPNow(ToJsonCallback toJsonCallback_,
+                   FromJsonCallback fromJsonCallback_,
                    ResetStateCallback resetStateCallback_, String name,
                    bool wifi = false);
 
@@ -242,8 +242,8 @@ class EspnowController {
   unsigned long lastHeartbeatSend = 0;
 
   // Json State Callbacks
-  GetJsonFromStateCallback getJsonFromStateCallback = nullptr;
-  GetStateFromJsonCallback getStateFromJsonCallback = nullptr;
+  ToJsonCallback toJsonCallback = nullptr;
+  FromJsonCallback fromJsonCallback = nullptr;
   ResetStateCallback resetStateCallback = nullptr;
   String name = "";
 };

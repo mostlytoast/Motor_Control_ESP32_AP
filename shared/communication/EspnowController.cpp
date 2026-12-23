@@ -15,12 +15,12 @@ String name = "";
 
 // SETUP
 
-bool EspnowController::setupESPNow(
-    GetJsonFromStateCallback getJsonFromStateCallback_,
-    GetStateFromJsonCallback getStateFromJsonCallback_,
-    ResetStateCallback resetStateCallback_, String name_, bool wifi) {
-  getJsonFromStateCallback = getJsonFromStateCallback_;
-  getStateFromJsonCallback = getStateFromJsonCallback_;
+bool EspnowController::setupESPNow(ToJsonCallback toJsonCallback_,
+                                   FromJsonCallback fromJsonCallback_,
+                                   ResetStateCallback resetStateCallback_,
+                                   String name_, bool wifi) {
+  toJsonCallback = toJsonCallback_;
+  fromJsonCallback = fromJsonCallback_;
   resetStateCallback = resetStateCallback_;
   name = name_;
 
@@ -355,7 +355,7 @@ bool EspnowController::sendServerState(Peer* peer) {
   }
 
   JsonDocument fullState;
-  getJsonFromStateCallback(fullState);
+  toJsonCallback(fullState);
 
   // Make sure we actually have a JSON object.
   if (fullState.isNull()) {
@@ -535,7 +535,8 @@ void EspnowController::sendPairResponse(Peer* peer) {
 
   response.data[6] = 1;
 
-  strncpy((char*)response.data + 7, name.c_str(), sizeof(app.getName().c_str()) - 1);
+  strncpy((char*)response.data + 7, name.c_str(),
+          sizeof(app.getCurrentTrain()->getName().c_str()) - 1);
 
   sendCommandToPeer(peer, response);
 
@@ -990,8 +991,8 @@ bool EspnowController::processReceivedJsonFragment(Peer* peer,
   }
 
   // Apply the completed state.
-  if (getStateFromJsonCallback != nullptr) {
-    getStateFromJsonCallback(currentState);
+  if (fromJsonCallback != nullptr) {
+    fromJsonCallback(currentState);
   }
 
   return true;

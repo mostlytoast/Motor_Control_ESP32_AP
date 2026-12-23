@@ -100,7 +100,7 @@ void registerStateRoutes() {
         }
 
         // fromJson(doc);
-        getStateFromCondensedJson(doc);
+        fromCondensedJson(doc);
 
         // ----------------------------------------------------
         // Return the actual state after applying the request.
@@ -117,7 +117,7 @@ void registerStateRoutes() {
 String getStateJSON() {
   JsonDocument outputDoc;
   // fromCondensedJson(outputDoc);
-  getCondensedJsonFromState(outputDoc);
+  toCondensedJson(outputDoc);
 
   String outputString;
   serializeJson(outputDoc, outputString);

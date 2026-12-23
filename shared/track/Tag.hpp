@@ -186,6 +186,8 @@ class Tag {
     return result;
   }
 
+
+  
   // Convert string to Point: x:y:heading
   // bool fromString(const char* tagString) {
   //   if (tagString == nullptr) {

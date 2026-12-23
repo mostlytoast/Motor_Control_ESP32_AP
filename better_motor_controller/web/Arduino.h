@@ -5,7 +5,8 @@
 #include <stdint.h>
 
 #include <string>
-
+#include <algorithm>
+#include <cstdlib>
 using byte = uint8_t;
 using word = uint16_t;
 
@@ -46,8 +47,6 @@ class String {
   String(unsigned long value) : value_(std::to_string(value)) {}
   String(long long value) : value_(std::to_string(value)) {}
   String(unsigned long long value) : value_(std::to_string(value)) {}
-  String(float value) : value_(std::to_string(value)) {}
-  String(double value) : value_(std::to_string(value)) {}
 
   // Arduino-style numeric constructors with an output base.
   String(unsigned char value, unsigned char base = DEC);
@@ -65,7 +64,29 @@ class String {
 
   char operator[](size_t index) const { return value_[index]; }
   char& operator[](size_t index) { return value_[index]; }
+  // Arduino-style string concatenation
+  String operator+(const String& other) const {
+    return String(value_ + other.value_);
+  }
 
+  String operator+(const char* other) const {
+    return String(value_ + (other ? other : ""));
+  }
+
+  String operator+(const std::string& other) const {
+    return String(value_ + other);
+  }
+
+  String operator+(char other) const { return String(value_ + other); }
+
+  // Support "text" + String
+  friend String operator+(const char* lhs, const String& rhs) {
+    return String(lhs) + rhs;
+  }
+
+  friend String operator+(const std::string& lhs, const String& rhs) {
+    return String(lhs) + rhs;
+  }
   String& operator=(const char* value) {
     value_ = value ? value : "";
     return *this;
@@ -131,6 +152,31 @@ class String {
     return *this;
   }
 
+    // String comparisons
+  bool operator==(const String& other) const {
+    return value_ == other.value_;
+  }
+
+  bool operator!=(const String& other) const {
+    return value_ != other.value_;
+  }
+
+  bool operator==(const char* other) const {
+    return value_ == (other ? other : "");
+  }
+
+  bool operator!=(const char* other) const {
+    return value_ != (other ? other : "");
+  }
+
+  friend bool operator==(const char* lhs, const String& rhs) {
+    return rhs == lhs;
+  }
+
+  friend bool operator!=(const char* lhs, const String& rhs) {
+    return rhs != lhs;
+  }
+
   // Arduino String mutates itself for these operations.
   void toUpperCase();
   void toLowerCase();
@@ -148,6 +194,58 @@ class String {
 
   size_t write(const char* value);
 
+    String substring(unsigned int from) const {
+    return substring(from, value_.length());
+  }
+
+  String substring(unsigned int from, unsigned int to) const {
+    if (from > to) {
+      unsigned int temp = from;
+      from = to;
+      to = temp;
+    }
+
+    from = std::min(from, static_cast<unsigned int>(value_.length()));
+    to = std::min(to, static_cast<unsigned int>(value_.length()));
+
+    return String(value_.substr(from, to - from));
+  }
+
+    long toInt() const {
+    return std::strtol(value_.c_str(), nullptr, 10);
+  }
+
+  float toFloat() const {
+    return std::strtof(value_.c_str(), nullptr);
+  }
+
+    // Replace individual characters
+  void replace(char find, char replace) {
+    for (char& c : value_) {
+      if (c == find) {
+        c = replace;
+      }
+    }
+  }
+
+  // Replace strings
+  void replace(const String& find, const String& replace) {
+    if (find.value_.empty()) {
+      return;
+    }
+
+    size_t position = 0;
+
+    while ((position = value_.find(find.value_, position)) !=
+           std::string::npos) {
+      value_.replace(position, find.value_.length(), replace.value_);
+      position += replace.value_.length();
+    }
+  }
+
+  void replace(const char* find, const char* replace) {
+    this->replace(String(find), String(replace));
+  }
  private:
   std::string value_;
 };

@@ -9,7 +9,7 @@
 #include "../../shared/track/map.h"
 #include "../../shared/utils/AppState.hpp"
 #include "../../shared/utils/StateJson.h"
-#include "hardware/LedControl.h"
+#include "hardware/AccessoryControl.h"
 #include "hardware/MotorControl.h"
 #include "managers/AudioManager.h"
 #include "managers/WifiManager.h"

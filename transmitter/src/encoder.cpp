@@ -92,9 +92,9 @@ void updateEncoder() {
     speedChange = detentMovement > 0 ? 1 : -1;
   }
 
-  int motorSpeed = app.getUserSpeed() + speedChange;
+  int motorSpeed = app.getCurrentTrain()->getUserSpeed() + speedChange;
 
-  app.setUserSpeed(constrain(motorSpeed, -255, 255));
+  app.getCurrentTrain()->setUserSpeed(constrain(motorSpeed, -255, 255));
 
   // notifyLocalStateChanged();
 }

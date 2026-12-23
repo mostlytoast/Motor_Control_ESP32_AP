@@ -2,12 +2,12 @@
 #include "../../shared/utils/AppState.hpp"
 #include "../track/map.h"
 
-void getStateFromJson(JsonDocument& doc);
+void fromJson(JsonDocument& doc);
+void toJson(JsonDocument& doc);
 
-void getJsonFromState(JsonDocument& doc);
 
-void getCondensedJsonFromStateTransmitter(JsonDocument& doc);
-void getStateFromCondensedJson(JsonDocument& doc);
 
-void getCondensedJsonFromState(JsonDocument& doc);
+void toCondensedJson(JsonDocument& doc);
+void fromCondensedJson(JsonDocument& doc);
+
 bool hasStateChanged();

@@ -136,14 +136,16 @@ lv_obj_t* LvDisplayController::init(lv_obj_t* screen) {
   lv_obj_set_grid_cell(rampUpButton_, LV_GRID_ALIGN_STRETCH, 1, 1,
                        LV_GRID_ALIGN_STRETCH, 4, 1);
 
-  //  ============================= ACCESSORY 1 BUTTON =============================
+  //  ============================= ACCESSORY 1 BUTTON
+  //  =============================
   accessory1Button_ = sharedDisplay.createActionButton(
       grid_cont, "ACCESSORY 1", app.toggleAccessory1StateLambda,
       lv_color_hex(colorConfig.inactiveColor), app.getAccessory1StateLambda);
   lv_obj_set_grid_cell(accessory1Button_, LV_GRID_ALIGN_STRETCH, 2, 1,
                        LV_GRID_ALIGN_STRETCH, 4, 1);
 
-  //  ============================= ACCESSORY 3 BUTTON ============================
+  //  ============================= ACCESSORY 3 BUTTON
+  //  ============================
   accessory2Button_ = sharedDisplay.createActionButton(
       grid_cont, "ACCESSORY 2", app.toggleAccessory2StateLambda,
       lv_color_hex(colorConfig.inactiveColor), app.getAccessory2StateLambda);
@@ -198,7 +200,7 @@ void LvDisplayController::refresh() {
   }
 }
 
-void LvDisplayController::getStateFromJsonDisplay(const char* json) {
+void LvDisplayController::fromJsonDisplay(const char* json) {
   JsonDocument doc;
 
   // Parse the JSON string
@@ -210,7 +212,7 @@ void LvDisplayController::getStateFromJsonDisplay(const char* json) {
     Serial.println(error.c_str());
     return;
   }
-  getStateFromCondensedJson(doc);
+  fromCondensedJson(doc);
 
   refresh();
 }
@@ -227,7 +229,7 @@ void LvDisplayController::sendStateToReceiver() {
   lastSend = millis();
   JsonDocument state;
 
-  getCondensedJsonFromState(state);
+  toCondensedJson(state);
   if (state.isNull()) {
     return;
   }

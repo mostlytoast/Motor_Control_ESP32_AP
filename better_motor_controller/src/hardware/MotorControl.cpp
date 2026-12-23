@@ -433,7 +433,7 @@ void setupMotor() {
   }
 
   // Configure the default ramp duration.
-  motorController.setRampTimeMs(app.getRampTime());
+  motorController.setRampTimeMs(app.getCurrentTrain()->getRampTime());
 
   // Configure the custom ramp graph.
   const MotorController::RampRatePoint rampCurve[] = {
@@ -454,20 +454,20 @@ void setupMotor() {
 
 // Immediate motor control, retained for compatibility.
 void setMotor(int speed) {
-  motorController.setOutputSpeed(speed, app.getMinPwm());
+  motorController.setOutputSpeed(speed, app.getCurrentTrain()->getMinPwm());
 
-  app.setCurrentSpeed((float)speed);
-  app.setMovementAudioState(speed != 0);
+  app.getCurrentTrain()->setCurrentSpeed((float)speed);
+  app.getCurrentTrain()->setMovementAudioState(speed != 0);
 }
 
 void updateMotorRamp() {
-  motorController.setRampTimeMs(app.getRampTime());
+  motorController.setRampTimeMs(app.getCurrentTrain()->getRampTime());
 
   // Recalculate using the latest target every update.
-  motorController.update(app.getTargetSpeed(), app.getMinPwm());
+  motorController.update(app.getCurrentTrain()->getTargetSpeed(), app.getCurrentTrain()->getMinPwm());
 
   // Keep the rest of the application synchronized.
-  app.setCurrentSpeed(motorController.getCurrentSpeed());
+  app.getCurrentTrain()->setCurrentSpeed(motorController.getCurrentSpeed());
 
-  app.setMovementAudioState(motorController.getCurrentSpeed() != 0.0f);
+  app.getCurrentTrain()->setMovementAudioState(motorController.getCurrentSpeed() != 0.0f);
 }

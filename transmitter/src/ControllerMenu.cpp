@@ -128,7 +128,7 @@ void ControllerMenu::scanEvent() {
   espnowController.removePeers();
   espnowController.resetDiscover();
 
-  app.setStatusLabelText("NO PEER");
+  app.getCurrentTrain()->setStatusLabelText("NO PEER");
 
   Serial.println("Starting receiver discovery...");
 }
@@ -158,20 +158,20 @@ void ControllerMenu::selectReceiver(Peer* peer) {
     case ALREADY_SELECTED:
       return;
     case PEER_ERROR:
-      app.setStatusLabelText("ERROR");
+      app.getCurrentTrain()->setStatusLabelText("ERROR");
       refreshList();
       return;
     default:
       break;
   }
   updateStatus();
-  app.setStatusLabelText("PAIRING...");
+  app.getCurrentTrain()->setStatusLabelText("PAIRING...");
   if (espnowController.sendPairRequest(peer)) {
-    app.setStatusLabelText("PAIRED");
+    app.getCurrentTrain()->setStatusLabelText("PAIRED");
     toggle();
     return;
   } else {
-    app.setStatusLabelText("FAILED");
+    app.getCurrentTrain()->setStatusLabelText("FAILED");
     refreshList();
     return;
   }
@@ -179,13 +179,13 @@ void ControllerMenu::selectReceiver(Peer* peer) {
 
 void ControllerMenu::updateStatus() {
   if (!espnowController.hasActiveReceiver()) {
-    app.setStatusLabelText("NO PEER");
+    app.getCurrentTrain()->setStatusLabelText("NO PEER");
   } else {
     Peer* peer = espnowController.getActiveReceiverPeer();
     if (peer) {
       char text[64];
       snprintf(text, sizeof(text), "CTRL: %s", peer->getName());
-      app.setStatusLabelText(text);
+      app.getCurrentTrain()->setStatusLabelText(text);
     }
   }
 }

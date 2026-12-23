@@ -22,9 +22,10 @@ class TrackMap {
  public:
   Track* createTrack(TrackType type, float length, float radius,
                      float branchAngle, float branchLength, float branchRadius,
-                     bool direction, Uid entranceAUid, Uid exitAUid,
-                     Uid entranceBUid = Uid(), Uid exitBUid = Uid(),
-                     bool dontAdd = false, Uid connectEntranceAUid = Uid(),
+                     bool direction, bool activeDirection, Uid entranceAUid,
+                     Uid exitAUid, Uid entranceBUid = Uid(),
+                     Uid exitBUid = Uid(), bool dontAdd = false,
+                     Uid connectEntranceAUid = Uid(),
                      Uid connectExitAUid = Uid(),
                      Uid connectEntranceBUid = Uid(),
                      Uid connectExitBUid = Uid());

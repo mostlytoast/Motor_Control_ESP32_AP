@@ -89,16 +89,15 @@ void TrackMap::calculateMap() {
 
 Track* TrackMap::createTrack(TrackType type, float length, float radius,
                              float branchAngle, float branchLength,
-                             float branchRadius, bool direction,
+                             float branchRadius, bool direction, bool activeDirection,
                              Uid entranceAUid, Uid exitAUid, Uid entranceBUid,
                              Uid exitBUid, bool dontAdd,
                              Uid connectEntranceAUid, Uid connectExitAUid,
                              Uid connectEntranceBUid, Uid connectExitBUid) {
   // cleanup call structure for this function
   Tracks* tracks = app.getCurrentTracks();
-
   Track track = Track(type, length, radius, branchAngle, branchRadius,
-                      branchLength, direction, entranceAUid, exitAUid,
+                      branchLength, direction, activeDirection, entranceAUid, exitAUid,
                       entranceBUid, exitBUid, dontAdd, connectEntranceAUid,
                       connectExitAUid, connectEntranceBUid, connectExitBUid);
   if (dontAdd) {

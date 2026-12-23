@@ -90,7 +90,7 @@ std::ostream& operator<<(std::ostream& os, const Peer& p) {
 }
 
 // template <>
-// struct std::formatter<Peer> : std::formatter<std::string> {
+// struct std::formatter<Peer> : std::formatter<String> {
 //     auto format(const Peer& p, std::format_context& ctx) const {
 //         return std::format_to(ctx.out(), "({}, {})", p.name, p.lastSeen);
 //   // os << "Peer: mac: " << macToString(p.getMac()).c_str() << ", channel: "

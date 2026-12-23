@@ -43,7 +43,7 @@ void Esp32DisplayHost::sendJson(const char* json) {
     return;
   }
 
-  getStateFromCondensedJson(doc);
+  fromCondensedJson(doc);
 }
 
 // ============================================================
@@ -204,13 +204,13 @@ static bool initTouch() {
 
 void Display::setupDisplay() {
   if (!espnowController.setupESPNow(
-          getCondensedJsonFromState, getStateFromCondensedJson,
-          [this]() { this->reset(); }, app.getName(), true)) {
-    app.setStatusLabelText("ERROR");
+          toCondensedJson, fromCondensedJson, [this]() { this->reset(); },
+          app.getCurrentTrain()->getName(), true)) {
+    app.getCurrentTrain()->setStatusLabelText("ERROR");
   }
 
-  app.setTargetSpeed(0);
-  app.setRampTime(0);
+  app.getCurrentTrain()->setTargetSpeed(0);
+  app.getCurrentTrain()->setRampTime(0);
   Serial.println("test");
   // Initialize TFT.
   Serial.println("\n========== TFT INITIALIZATION ==========");
@@ -259,7 +259,7 @@ void Display::setupDisplay() {
   createUI();
 
   // TODO need to make it so it does not overwrite the track state of the train,
-  // need to do that by not including track for the getCondensedJsonFromState
+  // need to do that by not including track for the toCondensedJson
   // make custom one.
 }
 

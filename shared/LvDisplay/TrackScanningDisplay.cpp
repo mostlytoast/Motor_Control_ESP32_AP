@@ -104,7 +104,7 @@ TrackScanningDisplay::TrackScanningDisplay(
   float length = (diameter * M_PI) / 8;
   Uid emptyUid;
   Track* templateTrack =
-      trackMap.createTrack(CURVED, length, diameter / 2, 0, 0, 0, true,
+      trackMap.createTrack(CURVED, length, diameter / 2, 0, 0, 0, true, true,
                            emptyUid, emptyUid, emptyUid, emptyUid, true);
   if (templateTrack == nullptr) {
     return;
@@ -136,7 +136,7 @@ void TrackScanningDisplay::updateStatusLabel() {
   // Serial.println(app.getScannerStatusLabelText());
 
   sharedDisplay.setLabelText(scan_status_label_,
-                             app.getScannerStatusLabelText().c_str());
+                             app.getCurrentTrain()->getScannerStatusLabelText().c_str());
 
   return;
   // }

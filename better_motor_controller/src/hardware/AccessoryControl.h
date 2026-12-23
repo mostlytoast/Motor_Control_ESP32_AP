@@ -4,5 +4,5 @@
 #include "../../../shared/utils/AppState.hpp"
 #include "Config.h"
 
-void AccessoryControl_begin();
+void accessoryControl_begin();
 void updateAccessoryPins();

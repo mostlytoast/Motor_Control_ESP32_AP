@@ -379,7 +379,6 @@ class BrowserHost : public ILvDisplayHost {
 
 #endif
   }
-
 };
 
 // ============================================================
@@ -405,7 +404,8 @@ static void browserPointerReadCallback(lv_indev_t* indev,
   //       "[LVGL INPUT CALLBACK] "
   //       "alive x=%d y=%d pressed=%d\n",
 
-  //       getBrowserPointerX(), getBrowserPointerY(), getBrowserPointerPressed());
+  //       getBrowserPointerX(), getBrowserPointerY(),
+  //       getBrowserPointerPressed());
   // }
 
   data->point.x = (lv_coord_t)getBrowserPointerX();
@@ -453,7 +453,7 @@ extern "C" EMSCRIPTEN_KEEPALIVE void emscriptenReceiveJson(const char* json) {
     return;
   }
 
-  g_controller->getStateFromJsonDisplay(json);
+  g_controller->fromJsonDisplay(json);
 }
 
 #endif
@@ -591,7 +591,7 @@ static void flushDisplay(lv_display_t* display, const lv_area_t* area,
 static void webLoop() {
   lv_tick_inc(16);
   lv_timer_handler();
-  
+
 #ifdef __EMSCRIPTEN__
 
   if (g_pointerIndev != nullptr) {
@@ -602,7 +602,6 @@ static void webLoop() {
 
   lv_timer_handler();
   g_controller->sendStateToReceiver();
-
 }
 
 // ============================================================

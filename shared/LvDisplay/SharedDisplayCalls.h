@@ -4,6 +4,8 @@
 #include <lvgl.h>
 // #include <src/widgets/keyboard/lv_keyboard.h>
 
+#include <string.h>
+
 #include <algorithm>
 #include <cstdint>
 #include <functional>
@@ -18,7 +20,7 @@ struct ActionBinding {
   std::function<void()> action;
   std::function<bool()> getState;
   std::function<const char*()> getText;
-  std::function<const char*(const char* text)> updateText;
+  std::function<std::string(const char* text)> updateText;
 
   // std::function<bool()> getText;
   // std::function<bool()> getOptions;
@@ -30,7 +32,7 @@ struct ActionBinding {
   lv_color_t pressedColor;
   ActionBinding(std::function<void()> action_, std::function<bool()> getState_,
                 std::function<const char*()> getText_,
-                std::function<const char*(const char* text)> updateText_,
+                std::function<std::string(const char* text)> updateText_,
                 SharedDisplayCalls* owner_, lv_obj_t* object_,
                 lv_obj_t* associatedObject_, lv_color_t activeColor_,
                 lv_color_t inactiveColor_, lv_color_t pressedColor_)
@@ -125,7 +127,6 @@ class SharedDisplayCalls {
   void setButtonState(lv_obj_t* button, bool state, lv_color_t activeColor,
                       lv_color_t inactiveColor, lv_color_t pressedColor);
 
-
   lv_obj_t* createActionSlider(
       lv_obj_t* parent, std::function<void(float value)> action,
       std::function<float()> getState, float min, float max,
@@ -134,9 +135,9 @@ class SharedDisplayCalls {
       lv_color_t inactiveColor = lv_color_hex(0x444444),
       lv_color_t pressedColor = lv_color_hex(0x222222));
 
-  lv_obj_t* createActionDropdown(
-      lv_obj_t* parent, const char* options, int x, int y, int width,
-      int height, std::vector<std::function<void()>> actions);
+  lv_obj_t* createActionDropdown(lv_obj_t* parent, const char* options, int x,
+                                 int y, int width, int height,
+                                 std::vector<std::function<void()>> actions);
 
   lv_obj_t* createTagHitbox(lv_obj_t* parent, int x, int y, int hitboxRadius,
                             std::function<void()> action,
@@ -146,8 +147,11 @@ class SharedDisplayCalls {
                             lv_color_t pressedColor = lv_color_hex(0x222222));
   lv_obj_t* createEditableTextBox(
       lv_obj_t* parent, lv_obj_t* keyboard,
-      std::function<const char*(const char* text)> updateText, int x = 0,
-      int y = 0, int width = 0, int height = 0);
+      std::function<std::string(const char* text)> updateText, int x, int y,
+      int width, int height);
+  lv_obj_t* createEditableTextBox(
+      lv_obj_t* parent, lv_obj_t* keyboard,
+      std::function<std::string(const char* text)> updateText);
   lv_obj_t* createKeyboard(lv_obj_t* parent, const char* text, int x, int y,
                            int width, int height);
 

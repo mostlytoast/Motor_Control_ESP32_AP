@@ -73,7 +73,7 @@ class LvDisplayController {
   // JSON state synchronization
   // --------------------------------------------------------
 
-  void getStateFromJsonDisplay(const char* json);
+  void fromJsonDisplay(const char* json);
 
   // void sendStateJson();
 
@@ -89,7 +89,6 @@ class LvDisplayController {
 
  private:
   SharedDisplayCalls sharedDisplay;
-
 
   ILvDisplayHost* host_ = nullptr;
   lv_obj_t* screen_ = nullptr;
