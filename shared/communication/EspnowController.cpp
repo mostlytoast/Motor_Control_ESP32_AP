@@ -9,7 +9,6 @@ JsonDocument previousState;
 JsonDocument currentState;
 bool hasReceivedInitialState = false;
 bool hasSentInitialState = false;
-String name = "";
 
 }  // namespace
 
@@ -18,11 +17,11 @@ String name = "";
 bool EspnowController::setupESPNow(ToJsonCallback toJsonCallback_,
                                    FromJsonCallback fromJsonCallback_,
                                    ResetStateCallback resetStateCallback_,
-                                   String name_, bool wifi) {
+                                   GetNameCallback getNameCallback_, bool wifi) {
   toJsonCallback = toJsonCallback_;
   fromJsonCallback = fromJsonCallback_;
   resetStateCallback = resetStateCallback_;
-  name = name_;
+  getNameCallback = getNameCallback_;
 
   callbackInstance = this;
   Serial.println("Initializing ESP-NOW");
@@ -504,7 +503,7 @@ void EspnowController::sendDiscoveryResponse(Peer* peer) {
   // Advertise our own MAC, not the requesting peer's MAC.
   memcpy(response.mac, localMac, 6);
 
-  strncpy(response.name, name.c_str(), sizeof(response.name) - 1);
+  strncpy(response.name, getNameCallback().c_str(), sizeof(response.name) - 1);
 
   response.channel = WIFI_CHANNEL;
 
@@ -535,7 +534,7 @@ void EspnowController::sendPairResponse(Peer* peer) {
 
   response.data[6] = 1;
 
-  strncpy((char*)response.data + 7, name.c_str(),
+  strncpy((char*)response.data + 7, getNameCallback().c_str(),
           sizeof(app.getCurrentTrain()->getName().c_str()) - 1);
 
   sendCommandToPeer(peer, response);

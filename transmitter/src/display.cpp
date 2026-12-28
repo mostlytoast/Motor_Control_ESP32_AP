@@ -205,7 +205,8 @@ static bool initTouch() {
 void Display::setupDisplay() {
   if (!espnowController.setupESPNow(
           toCondensedJson, fromCondensedJson, [this]() { this->reset(); },
-          app.getCurrentTrain()->getName(), true)) {
+          []() -> const String& { return app.getCurrentTrain()->getName(); },
+          true)) {
     app.getCurrentTrain()->setStatusLabelText("ERROR");
   }
 

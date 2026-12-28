@@ -249,13 +249,13 @@ class AppState {
                   abs(currentTrain.getMinPwm()));
     return text;
   };
-
+  float getValueOffset() { return valueOffset; }
   std::function<void(float)> setLowAudioOffsetLambda = [this](float value) {
-    currentTrain.setLowAudioOffset(value);
+    currentTrain.setLowAudioOffset(value / valueOffset);
   };
 
   std::function<float()> getLowAudioOffsetLambda = [this] {
-    return static_cast<float>(currentTrain.getLowAudioOffset());
+    return static_cast<float>(currentTrain.getLowAudioOffset()) * valueOffset;
   };
 
   std::function<const char*()> getLowAudioOffsetLabelLambda = [this] {
@@ -266,11 +266,11 @@ class AppState {
   };
 
   std::function<void(float)> setHighAudioOffsetLambda = [this](float value) {
-    currentTrain.setHighAudioOffset(value);
+    currentTrain.setHighAudioOffset(value / valueOffset);
   };
 
   std::function<float()> getHighAudioOffsetLambda = [this] {
-    return static_cast<float>(currentTrain.getHighAudioOffset());
+    return static_cast<float>(currentTrain.getHighAudioOffset() * valueOffset);
   };
 
   std::function<const char*()> getHighAudioOffsetLabelLambda = [this] {
@@ -281,10 +281,13 @@ class AppState {
   };
 
   std::function<void(float)> setAmbianceSoundVolumeLambda =
-      [this](float value) { currentTrain.setAmbianceSoundVolume(value); };
+      [this](float value) {
+        currentTrain.setAmbianceSoundVolume(value / valueOffset);
+      };
 
   std::function<float()> getAmbianceSoundVolumeLambda = [this] {
-    return static_cast<float>(currentTrain.getAmbianceSoundVolume());
+    return static_cast<float>(currentTrain.getAmbianceSoundVolume() *
+                              valueOffset);
   };
 
   std::function<const char*()> getAmbianceSoundVolumeLabelLambda = [this] {
@@ -295,10 +298,13 @@ class AppState {
   };
 
   std::function<void(float)> setMovementSoundVolumeLambda =
-      [this](float value) { currentTrain.setMovementSoundVolume(value); };
+      [this](float value) {
+        currentTrain.setMovementSoundVolume(value / valueOffset);
+      };
 
   std::function<float()> getMovementSoundVolumeLambda = [this] {
-    return static_cast<float>(currentTrain.getMovementSoundVolume());
+    return static_cast<float>(currentTrain.getMovementSoundVolume() *
+                              valueOffset);
   };
 
   std::function<const char*()> getMovementSoundVolumeLabelLambda = [this] {
@@ -323,7 +329,7 @@ class AppState {
         } else {
           static char text[32];
 
-          std::snprintf(text, sizeof(text), "no name");
+          std::snprintf(text, sizeof(text), "No name");
 
           return text;
         }
@@ -335,7 +341,11 @@ class AppState {
   std::function<void()> updateOptionStateLambda = [this]() {
     currentTrain.setUpdateOptionsState(true);
   };
-  
+
+  std::function<void()> clearOptionStateLambda = [this]() {
+    currentTrain.setClearOptionsState(true);
+  };
+
   // std::function<const char*(const char*)> updateNameLambda =
   //     [this](const char* text) {
   //       currentTrain.setName(text);
@@ -369,6 +379,9 @@ class AppState {
   Tracks currentTracks;
 
   Train currentTrain;
+
+  const float valueOffset = 100.0;
+
 };
 extern AppState app;
 

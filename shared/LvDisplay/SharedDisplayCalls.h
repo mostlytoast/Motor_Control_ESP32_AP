@@ -152,7 +152,7 @@ class SharedDisplayCalls {
   lv_obj_t* createEditableTextBox(
       lv_obj_t* parent, lv_obj_t* keyboard,
       std::function<std::string(const char* text)> updateText);
-  lv_obj_t* createKeyboard(lv_obj_t* parent, const char* text, int x, int y,
+  lv_obj_t* createKeyboard(lv_obj_t* parent,
                            int width, int height);
 
   static void bindingDeleteHandler(lv_event_t* event);

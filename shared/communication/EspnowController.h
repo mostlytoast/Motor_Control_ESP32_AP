@@ -79,6 +79,8 @@ class EspnowController {
   using ToJsonCallback = void (*)(JsonDocument&);
   using FromJsonCallback = void (*)(JsonDocument&);
   using ResetStateCallback = std::function<void()>;
+  using GetNameCallback = std::function<const String&()>;
+
 
   // Event Queue
   void queueEspNowEvent(EspNowEventType type, const uint8_t* mac,
@@ -95,7 +97,7 @@ class EspnowController {
   // Initialization
   bool setupESPNow(ToJsonCallback toJsonCallback_,
                    FromJsonCallback fromJsonCallback_,
-                   ResetStateCallback resetStateCallback_, String name,
+                   ResetStateCallback resetStateCallback_, GetNameCallback getNameCallback_,
                    bool wifi = false);
 
   // Periodic communication
@@ -245,7 +247,7 @@ class EspnowController {
   ToJsonCallback toJsonCallback = nullptr;
   FromJsonCallback fromJsonCallback = nullptr;
   ResetStateCallback resetStateCallback = nullptr;
-  String name = "";
+  GetNameCallback getNameCallback = nullptr;
 };
 extern EspnowController espnowController;
 

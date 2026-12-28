@@ -48,6 +48,8 @@ struct TrainOptions {
   // name;
   String name;
   bool updateOptions;
+  bool clearOptions;
+  bool hasLoadedPrefs;
 };
 struct TrainState {
   // Audio
@@ -62,7 +64,7 @@ struct TrainState {
 
   // Speed
   volatile int targetSpeed;
-  volatile int userSpeed;
+  int userSpeed;
   float currentSpeed;
 
   // Ramp
@@ -190,9 +192,7 @@ class Train {
     state["aasp"] = trainState.ambianceAudioSpeed;
 
     // Speed
-
-    state["us"] = trainState.userSpeed;
-
+    state["USP"] = trainState.userSpeed;
     // Ramp
     state["rt"] = trainState.rampTime;
 
@@ -202,8 +202,9 @@ class Train {
     state["cu"] = trainState.currentUid.toString();
 
     // Path find
-
-    trainState.path.toCondensedJson(state);
+    JsonObject path = state["pth"].to<JsonObject>();
+    ;
+    trainState.path.toCondensedJson(path);
 
     // Options
     JsonObject options = obj["o"].to<JsonObject>();
@@ -217,6 +218,7 @@ class Train {
     // name
     options["n"] = trainOptions.name;
     options["uo"] = trainOptions.updateOptions;
+    options["co"] = trainOptions.clearOptions;
     // char* stateDataPtr = "";
     // char* variableDataPtr = "";
 
@@ -235,12 +237,37 @@ class Train {
         return false;
       }
 
-      JsonObject state = obj["s"].as<JsonObject>();
-
       JsonObject options = obj["o"].as<JsonObject>();
 
-      if (state.isNull() || options.isNull()) {
-        Serial.println("Train JSON missing state or options");
+      if (options.isNull()) {
+        Serial.println("Train JSON missing options");
+        return false;
+      }
+      // Options
+      trainOptions.minPwm =
+          options["mp"].is<float>() ? options["mp"].as<float>() : 0.0;
+      trainOptions.lowAudioOffset =
+          options["lao"].is<float>() ? options["lao"].as<float>() : 0.0;
+      trainOptions.highAudioOffset =
+          options["hao"].is<float>() ? options["hao"].as<float>() : 0.0;
+      trainOptions.ambianceSoundVolume =
+          options["asv"].is<float>() ? options["asv"].as<float>() : 0.0;
+      trainOptions.movementSoundVolume =
+          options["msv"].is<float>() ? options["msv"].as<float>() : 0.0;
+
+      // name
+      trainOptions.name =
+          options["n"].is<const char*>() ? options["n"].as<const char*>() : "";
+      trainOptions.updateOptions =
+          options["uo"].is<bool>() ? options["uo"].as<bool>() : false;
+
+      trainOptions.clearOptions =
+          options["co"].is<bool>() ? options["co"].as<bool>() : false;
+
+      JsonObject state = obj["s"].as<JsonObject>();
+
+      if (state.isNull()) {
+        Serial.println("Train JSON missing state");
         return false;
       }
       trainState.accessory1State =
@@ -295,7 +322,7 @@ class Train {
       // Speed
 
       trainState.userSpeed =
-          state["us"].is<int>() ? state["us"].as<int>() : 0.0;
+          state["USP"].is<int>() ? state["USP"].as<int>() : 0;
 
       // Ramp
       trainState.rampTime = state["rt"].is<unsigned long>()
@@ -310,26 +337,9 @@ class Train {
           state["cu"].is<const char*>() ? state["cu"].as<const char*>() : "");
 
       // Path find
+      JsonObject path = state["pth"].to<JsonObject>();
 
-      trainState.path.fromCondensedJson(state);
-
-      // Options
-      trainOptions.minPwm =
-          options["mp"].is<float>() ? options["mp"].as<float>() : 0.0;
-      trainOptions.lowAudioOffset =
-          options["lao"].is<float>() ? options["lao"].as<float>() : 0.0;
-      trainOptions.highAudioOffset =
-          options["hao"].is<float>() ? options["hao"].as<float>() : 0.0;
-      trainOptions.ambianceSoundVolume =
-          options["asv"].is<float>() ? options["asv"].as<float>() : 0.0;
-      trainOptions.movementSoundVolume =
-          options["msv"].is<float>() ? options["msv"].as<float>() : 0.0;
-
-      // name
-      trainOptions.name =
-          options["n"].is<const char*>() ? options["n"].as<const char*>() : "";
-      trainOptions.updateOptions =
-          options["uo"].is<bool>() ? options["uo"].as<bool>() : false;
+      trainState.path.fromCondensedJson(path);
 
       // char* stateDataPtr = "";
       // char* variableDataPtr = "";
@@ -544,6 +554,16 @@ class Train {
   }
   const bool getUpdateOptionsState() { return trainOptions.updateOptions; }
 
+  void setClearOptionsState(bool clearOptions_) {
+    trainOptions.clearOptions = clearOptions_;
+  }
+  const bool getClearOptionsState() { return trainOptions.clearOptions; }
+
+  void setHasLoadedPrefsState(bool hasLoadedPrefs_) {
+    trainOptions.hasLoadedPrefs = hasLoadedPrefs_;
+  }
+  const bool getHasLoadedPrefsState() { return trainOptions.hasLoadedPrefs; }
+
   void initDefaults() {
     // ACCESSORYs
     trainState.accessory1State = false;
@@ -598,7 +618,10 @@ class Train {
     trainOptions.movementSoundVolume = 1.0;
 
     // name
-    trainOptions.name = "";
+    trainOptions.name = "No name";
+    trainOptions.updateOptions = false;
+    trainOptions.clearOptions = false;
+    trainOptions.hasLoadedPrefs = false;
   }
 
   // Equality operator for comparing two Train objects

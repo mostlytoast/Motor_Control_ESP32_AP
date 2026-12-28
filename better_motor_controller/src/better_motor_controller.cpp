@@ -30,7 +30,7 @@ void setup() {
 
   if (!espnowController.setupESPNow(
           toCondensedJson, fromCondensedJson, []() { app.reset(); },
-          app.getCurrentTrain()->getName())) {
+          []() -> const String& { return app.getCurrentTrain()->getName(); })) {
     app.getCurrentTrain()->setStatusLabelText("ERROR");
   }
 
@@ -51,6 +51,7 @@ void setup() {
     fromCondensedJson(doc);
     Serial.println("loaded prefs");
   }
+
 }
 
 // =====================================================
@@ -80,6 +81,15 @@ void loop() {
 
   trackScanner.processSerial();
 
+  JsonDocument doc;
+
+  // if (savePrefs.load(doc) && !app.getCurrentTrain()->getHasLoadedPrefsState()) {
+  //   //load after connection is established 
+  //   doc["s"] = nullptr;
+  //   fromCondensedJson(doc);
+  //   Serial.println("loaded prefs");
+  //   app.getCurrentTrain()->setHasLoadedPrefsState(true);
+  // }
   if (app.getCurrentTrain()->getUpdateOptionsState()) {
     JsonDocument doc;
     toCondensedJson(doc);
@@ -89,6 +99,14 @@ void loop() {
     app.getCurrentTrain()->setUpdateOptionsState(false);
     // save pref? make sure that track is not overwritten somehow?
     // need to save prefs for things like name audio settings and tracks
+  }
+
+  if (app.getCurrentTrain()->getClearOptionsState()) {
+    JsonDocument doc;
+
+    savePrefs.save(doc);
+    Serial.println("cleared prefs");
+    app.getCurrentTrain()->setClearOptionsState(false);
   }
   // Motor ramp
 

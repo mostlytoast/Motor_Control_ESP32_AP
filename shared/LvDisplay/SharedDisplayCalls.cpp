@@ -316,7 +316,7 @@ lv_obj_t* SharedDisplayCalls::createEditableTextBox(
   // Todo find way to give lv_pct(100) as args
   lv_obj_t* textarea = lv_textarea_create(parent);
 
-  lv_textarea_set_one_line(textarea, true);
+  // lv_textarea_set_one_line(textarea, true);
 
   lv_textarea_set_text(textarea, updateText("").c_str());
   auto action = []() {};
@@ -350,8 +350,7 @@ lv_obj_t* SharedDisplayCalls::createEditableTextBox(
   lv_obj_set_size(textarea, width, height);
   return textarea;
 }
-lv_obj_t* SharedDisplayCalls::createKeyboard(lv_obj_t* parent, const char* text,
-                                             int x, int y, int width,
+lv_obj_t* SharedDisplayCalls::createKeyboard(lv_obj_t* parent, int width,
                                              int height) {
   // Todo could i make this compatable with web? use system keyboard
   lv_obj_t* keyboard = lv_keyboard_create(parent);
