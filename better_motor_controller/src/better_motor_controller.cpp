@@ -44,13 +44,12 @@ void setup() {
 
   Serial.println("ESP-NOW multi-controller receiver ready");
   // load in prefs
-  JsonDocument doc;
+  // JsonDocument doc;
 
-  if (savePrefs.load(doc)) {
-    doc["state"] = nullptr;
-    fromCondensedJson(doc);
-    Serial.println("loaded prefs");
-  }
+  // if (savePrefs.load(doc)) {
+  //   fromCondensedJson(doc);
+  //   Serial.println("loaded prefs");
+  // }
 
 }
 
@@ -83,13 +82,15 @@ void loop() {
 
   JsonDocument doc;
 
-  // if (savePrefs.load(doc) && !app.getCurrentTrain()->getHasLoadedPrefsState()) {
-  //   //load after connection is established 
-  //   doc["s"] = nullptr;
-  //   fromCondensedJson(doc);
-  //   Serial.println("loaded prefs");
-  //   app.getCurrentTrain()->setHasLoadedPrefsState(true);
-  // }
+  if (savePrefs.load(doc) && !app.getCurrentTrain()->getHasLoadedPrefsState()) {
+    //load after connection is established 
+    // doc["s"] = nullptr;
+    fromCondensedJson(doc);
+    Serial.println("loaded prefs");
+    app.getCurrentTrain()->setHasLoadedPrefsState(true);
+  }
+
+  
   if (app.getCurrentTrain()->getUpdateOptionsState()) {
     JsonDocument doc;
     toCondensedJson(doc);
