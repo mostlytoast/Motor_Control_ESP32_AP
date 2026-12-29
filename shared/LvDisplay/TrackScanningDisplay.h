@@ -43,6 +43,7 @@ class TrackScanningDisplay {
   lv_coord_t lastHeight_ = 0;
 
   // Helper to handle selection styling
+  void setListAsSwitch();
   void setListAsCurved();
   void setListAsStraight();
   void setListAsNone();

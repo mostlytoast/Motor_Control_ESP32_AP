@@ -52,7 +52,7 @@ class TrackScanner {
   bool writeTrackForTag(const Uid& uid, JsonObject& jsonTag);
   // void addObject(const Uid& uid, JsonObject& jsonTag);
 
-  void addTrack(const Uid& uid, JsonObject& jsonTag);
+  void addTrackToMap(const Uid& uid, JsonObject& jsonTag);
   // Track creation.
   void registerScannedTracks(const Uid& uid);
   void createTrackFromTemplate(const Uid& uid);

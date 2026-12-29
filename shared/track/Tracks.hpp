@@ -98,6 +98,13 @@ class Tracks {
 
   bool doesTrackExist(Uid uid) { return findTrackByUid(uid) != nullptr; }
 
+  bool getAreAllTracksCompleted() {
+    auto it = std::find_if(tracks.begin(), tracks.end(),
+                           [](Track& p) { return !p.getIsTrackComplete(); });
+
+    return it == tracks.end();
+  }
+
   size_t size() const { return tracks.size(); }
 
   bool empty() const { return tracks.empty(); }

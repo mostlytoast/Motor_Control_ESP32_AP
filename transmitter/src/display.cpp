@@ -259,6 +259,8 @@ void Display::setupDisplay() {
 
   createUI();
 
+  app.reset();
+
   // TODO need to make it so it does not overwrite the track state of the train,
   // need to do that by not including track for the toCondensedJson
   // make custom one.

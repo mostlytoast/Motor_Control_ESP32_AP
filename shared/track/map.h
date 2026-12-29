@@ -30,6 +30,11 @@ class TrackMap {
                      Uid connectEntranceBUid = Uid(),
                      Uid connectExitBUid = Uid());
 
+  Track* createTrack(TrackType type, float length, float radius,
+                          float branchAngle, float branchLength,
+                          float branchRadius, bool direction,
+                          bool activeDirectionbool, bool dontAdd = false);
+
   /*
    * Calculate the complete map.
    */

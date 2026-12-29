@@ -1,4 +1,3 @@
-
 #include "TrackScanner.h"
 // TODO switch to using a higher speed coms method like spi not i2c
 NFC nfc;
@@ -8,9 +7,6 @@ NFC nfc;
 Tracks internalTracks;
 TrackScanner::TrackScanner(TrackMap& map)
     : trackMap(map), pathFinder(*app.getCurrentTracks()) {
-  firstTagUid.clear();
-  haveFirstTag = false;
-
   connectionTagUid.clear();
   haveConnectionTag = false;
   // use same units
@@ -28,9 +24,6 @@ void TrackScanner::begin() {
   app.setTemplateTrack(*trackMap.createTrack(CURVED, length, diameter / 2, 0, 0,
                                              0, true, true, emptyUid, emptyUid,
                                              emptyUid, emptyUid, true));
-
-  firstTagUid.clear();
-  haveFirstTag = false;
 
   connectionTagUid.clear();
   haveConnectionTag = false;
@@ -64,53 +57,38 @@ void TrackScanner::processScans() {
   NFCReadResult nfcReadResults = nfc.readNFC(uid, tagJson);
 
   if (nfcReadResults == NFC_READ_FAILED || !uid.isValid()) {
-    // app.getCurrentTrain()->setScannerStatusLabelText("Nfc Read failed");
-
     return;
   }
 
   trackLocation(uid);
-  // has found a uid dont know if it got the jason tho
-  // if (app.getCurrentTrain()->getScannerMode() != PATH_FINDING ||
-  // app.getCurrentTrain()->getScannerMode() != NORMAL) {
-  // app.getCurrentTrain()->setRampTime(0);
-  // app.getCurrentTrain()->setTargetSpeed(0);
-  // }
 
   if (app.getCurrentTrain()->getScannerMode() == REGISTER_TRACKS &&
       nfcReadResults != NFC_READ_DUPLICATE) {
-    // app.getCurrentTrain()->setScannerStatusLabelText("Nfc tag read");
     Serial.println("track type");
     Serial.println(app.getTemplateTrack()->getTrackType());
 
     Serial.println("registering track");
 
     registerScannedTracks(uid);
-    // app.setTargetSpeed(app.getUserSpeed());
 
     return;
   }
 
   if (app.getCurrentTrain()->getScannerMode() == WRITING_TRACKS) {
-    // app.getCurrentTrain()->setScannerStatusLabelText("Writing nfc tag");
     Serial.println("write tag");
-
     writeTag(uid, tagJson);
-    // app.getCurrentTrain()->setTargetSpeed(app.getCurrentTrain()->getUserSpeed());
+
     return;
   }
 
   if (app.getCurrentTrain()->getScannerMode() == SCANNING_TRACKS &&
       nfcReadResults == NFC_READ_SUCCESS) {
-    // app.getCurrentTrain()->setScannerStatusLabelText("Nfc tag read");
-    // Serial.println("scanning track");
-
-    addTrack(uid, tagJson);
-    // app.getCurrentTrain()->setTargetSpeed(app.getCurrentTrain()->getUserSpeed());
+    addTrackToMap(uid, tagJson);
 
     return;
   }
 }
+
 Uid previousUid;
 void TrackScanner::pathFind() {
   if (!nfcEnabled) {
@@ -200,19 +178,18 @@ void TrackScanner::writeTag(const Uid& uid, JsonObject& jsonTag) {
         "switching back to writing");
     app.getCurrentTrain()->setScannerMode(WRITING_TRACKS);
   }
-  if (haveFirstTag && app.getTemplateTrack()->getTrackType() != STATION) {
+
+  if (internalTracks.size() == 0) {
     app.getCurrentTrain()->setScannerStatusLabelText(
-        "ERROR: Scan the second tag first.");
+        "ERROR: No tracks have been created.");
 
     app.getCurrentTrain()->setScannerMode(
         app.getCurrentTrain()->getPreviousScannerMode());
 
     return;
-  }
-
-  if (internalTracks.size() == 0) {
+  } else if (!internalTracks.getAreAllTracksCompleted()) {
     app.getCurrentTrain()->setScannerStatusLabelText(
-        "ERROR: No tracks have been created.");
+        "ERROR: need to finish registering points for previous track.");
 
     app.getCurrentTrain()->setScannerMode(
         app.getCurrentTrain()->getPreviousScannerMode());
@@ -244,7 +221,7 @@ void TrackScanner::writeTag(const Uid& uid, JsonObject& jsonTag) {
 // ADD TRACK
 // ============================================================================
 
-void TrackScanner::addTrack(const Uid& uid, JsonObject& jsonTag) {
+void TrackScanner::addTrackToMap(const Uid& uid, JsonObject& jsonTag) {
   if (app.getCurrentTrain()->getPreviousScannerMode() != SCANNING_TRACKS) {
     // Todo add a restart button for this
     app.getCurrentTrain()->setScannerStatusLabelText(
@@ -378,8 +355,6 @@ void TrackScanner::registerScannedTracks(const Uid& uid) {
     app.getCurrentTrain()->setScannerMode(REGISTER_TRACKS);
     internalTracks.clear();
     // Todo might cause error???
-    firstTagUid.clear();
-    haveFirstTag = false;
   }
   if (!app.getTemplateTrack()) {
     app.getCurrentTrain()->setScannerStatusLabelText(
@@ -398,61 +373,35 @@ void TrackScanner::registerScannedTracks(const Uid& uid) {
     // Serial.println("Scan a different tag.");
     return;
   }
-  if (!haveFirstTag) {
-    firstTagUid = uid;
-    haveFirstTag = true;
+  // TODO to add support for switches and to simplify station cases add a
+  // "incomplete" tag to tracks thats true by default so we start with an empty
+  // list of tracks in register mode scan the first tag and it appends that tag
+  // to the tracks uid list/tags until it gets its necessary amount of tags
+  // which varies by track type, we use this to determine when to move onto the
+  // next track or let them switch to write mode then in write mode we can just
+  // go through that list and write the necessary data from the pre made tracks
+  // from register
 
-    Serial.println();
-    Serial.println("First tag recorded.");
+  if (internalTracks.size() == 0) {
+    createTrackFromTemplate(uid);
+  }
+  String scannedMessage = "scanned";
+  scannedMessage += uid.toString();
+  scannedMessage += internalTracks.back().getTags().size();
 
-    Serial.print("Entrance UID: ");
-    Serial.println(firstTagUid.toString());
-    if (app.getTemplateTrack()->getTrackType() == STATION) {
-      createTrackFromTemplate(uid);
-      Serial.println();
-      Serial.println("Scan the first tag of the next Station.");
-      app.getCurrentTrain()->setScannerStatusLabelText(
-          "Scan the first tag of the next Station.");
-      return;
-    }
-
-    Serial.println();
-    Serial.println("Scan the second tag.");
-    app.getCurrentTrain()->setScannerStatusLabelText(
-        "Success: scan second tag");
-
+  app.getCurrentTrain()->setScannerStatusLabelText(scannedMessage);
+  Track& currentTrack = internalTracks.back();
+  if (!currentTrack.getIsTrackComplete()) {
+    currentTrack.addUid(uid);
     return;
   }
-
-  if (firstTagUid.equals(uid)) {
-    Serial.println();
-    Serial.println("Same tag detected.");
-    Serial.println("Scan a different tag.");
-    // app.setScannerStatusLabelText("Dup: a different tag.");
-
-    return;
-  }
-
-  // ----------------------------------------------------------
-  // Second tag
-  // ----------------------------------------------------------
-
-  app.getCurrentTrain()->setScannerStatusLabelText("Second tag detected.");
-
-  // TODO:
-  // Need to have it be able to select which UID
-  // exit/entrance it selects, like switches or cross. would have to add a list
-  // recording unique uids seen and have user scan in certain order
-  // todo have tracks cleared after registering
-  // ----------------------------------------------------------
-  // Reset temporary tag
-  // ----------------------------------------------------------
-  createTrackFromTemplate(uid);
 
   Serial.println();
   Serial.println("Scan the first tag of the next track.");
   app.getCurrentTrain()->setScannerStatusLabelText(
       "Scan the first tag of the next track.");
+
+  createTrackFromTemplate(uid);
 }
 
 void TrackScanner::createTrackFromTemplate(const Uid& uid) {
@@ -462,11 +411,8 @@ void TrackScanner::createTrackFromTemplate(const Uid& uid) {
       templateTrack->getTrackType(), templateTrack->getLength(),
       templateTrack->getRadius(), templateTrack->getBranchAngle(),
       templateTrack->getBranchLength(), templateTrack->getBranchRadius(),
-      templateTrack->getDirection(), templateTrack->getActiveDirection(),
-      firstTagUid, uid, emptyUid, emptyUid, true);
+      templateTrack->getDirection(), templateTrack->getActiveDirection(), true);
   internalTracks.addTrack(*track);
-  firstTagUid.clear();
-  haveFirstTag = false;
   Serial.println();
   Serial.println("Track stored.");
 
@@ -474,7 +420,6 @@ void TrackScanner::createTrackFromTemplate(const Uid& uid) {
 
   Serial.println(internalTracks.size());
 }
-
 // ============================================================================
 // WRITE TRACK FOR TAG
 // ============================================================================

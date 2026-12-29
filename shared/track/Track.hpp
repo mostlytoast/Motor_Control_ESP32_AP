@@ -153,6 +153,24 @@ class Track {
     setTagPositions();
   }
 
+  Track(TrackType type, float length, float radius, float branchAngle,
+        float branchRadius, float branchLength, bool direction,
+        bool activeDirection, bool dontAdd = false) {
+    this->length = length;
+    this->radius = radius;
+    this->branchAngle = branchAngle;
+    this->branchRadius = branchRadius;
+    this->branchLength = branchLength;
+    this->direction = direction;
+    this->trackType = type;
+    this->include = !dontAdd;
+    this->activeDirection = activeDirection;
+    this->occupied = false;
+
+    this->positioned = false;
+
+    setTagPositions();
+  }
   bool fromCondensedJson(JsonObject& obj) {
     // Validate input
     // Serial.println("track");
@@ -287,6 +305,15 @@ class Track {
   Tags& getTags() { return tags; }
 
   const Tags& getTags() const { return tags; }
+
+  void addUid(Uid uid) {
+    tags.addTag(Tag(uid, Uid(), Point()));
+    // Todo have to figure out how to handle connected tag
+  }
+
+  bool getIsTrackComplete() {
+    return tags.size() == trackTypeTagsNeeded[trackType];
+  }
 
   // Equality operator for comparing two Track objects
   bool operator==(const Track& other) const {
@@ -499,13 +526,13 @@ class Track {
         break;
 
       case SWITCH:
-        if (tags.size() < 4) return true;
+        if (tags.size() < 3) return true;
 
         setCurveOrStraightPose(tags[0], tags[1], length, radius);
 
-        setCurveOrStraightPose(tags[2], tags[3], branchLength, branchRadius);
-        tags[0].addInternalConnectedTagUid(tags[2].getUid());
-        tags[2].addInternalConnectedTagUid(tags[0].getUid());
+        setCurveOrStraightPose(tags[0], tags[2], branchLength, branchRadius);
+        // tags[0].addInternalConnectedTagUid(tags[2].getUid());
+        // tags[2].addInternalConnectedTagUid(tags[0].getUid());
         break;
 
       case CROSS: {
@@ -573,9 +600,12 @@ class Track {
   bool positioned = false;
 
   bool occupied = false;
+
   TrackType trackType = STRAIGHT;
 
   Tags tags;
+
+  int trackTypeTagsNeeded[6] = {2, 2, 3, 1, 4, 1};
 
   /*
    * Position in the global track map.

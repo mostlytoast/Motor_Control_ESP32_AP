@@ -565,6 +565,8 @@ class Train {
   const bool getHasLoadedPrefsState() { return trainOptions.hasLoadedPrefs; }
 
   void initDefaults() {
+    Serial.println("reset train");
+
     // ACCESSORYs
     trainState.accessory1State = false;
     trainState.accessory2State = false;
@@ -622,6 +624,7 @@ class Train {
     trainOptions.updateOptions = false;
     trainOptions.clearOptions = false;
     trainOptions.hasLoadedPrefs = false;
+    
   }
 
   // Equality operator for comparing two Train objects

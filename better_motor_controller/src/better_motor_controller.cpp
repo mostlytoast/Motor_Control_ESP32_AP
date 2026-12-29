@@ -51,6 +51,7 @@ void setup() {
   //   Serial.println("loaded prefs");
   // }
 
+app.reset();
 }
 
 // =====================================================
@@ -83,15 +84,12 @@ void loop() {
   JsonDocument doc;
 
   if (savePrefs.load(doc) && !app.getCurrentTrain()->getHasLoadedPrefsState()) {
-    //load after connection is established 
-    // doc["s"] = nullptr;
+    // load after connection is established
+    //  doc["s"] = nullptr;
     fromCondensedJson(doc);
     Serial.println("loaded prefs");
     app.getCurrentTrain()->setHasLoadedPrefsState(true);
-  }
-
-  
-  if (app.getCurrentTrain()->getUpdateOptionsState()) {
+  } else if (app.getCurrentTrain()->getUpdateOptionsState()) {
     JsonDocument doc;
     toCondensedJson(doc);
     doc["s"] = nullptr;

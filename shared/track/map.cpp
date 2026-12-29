@@ -63,7 +63,6 @@ void TrackMap::calculateMap() {
       }
 
       for (Tag& tag : source.getTags()) {
-
         if (positionConnectedTrack(source, tag)) {
           changed = true;
         }
@@ -89,17 +88,44 @@ void TrackMap::calculateMap() {
 
 Track* TrackMap::createTrack(TrackType type, float length, float radius,
                              float branchAngle, float branchLength,
-                             float branchRadius, bool direction, bool activeDirection,
-                             Uid entranceAUid, Uid exitAUid, Uid entranceBUid,
-                             Uid exitBUid, bool dontAdd,
-                             Uid connectEntranceAUid, Uid connectExitAUid,
-                             Uid connectEntranceBUid, Uid connectExitBUid) {
+                             float branchRadius, bool direction,
+                             bool activeDirectionbool, bool dontAdd) {
   // cleanup call structure for this function
   Tracks* tracks = app.getCurrentTracks();
   Track track = Track(type, length, radius, branchAngle, branchRadius,
-                      branchLength, direction, activeDirection, entranceAUid, exitAUid,
-                      entranceBUid, exitBUid, dontAdd, connectEntranceAUid,
-                      connectExitAUid, connectEntranceBUid, connectExitBUid);
+                      branchLength, direction, activeDirectionbool, dontAdd);
+  if (dontAdd) {
+    // Use temporary storage without changing tracks->size()
+
+    tempTrack = track;
+
+    return &tempTrack;
+
+  } else if (tracks == nullptr || tracks->isFull() && !dontAdd) {
+    return nullptr;
+  } else {
+    // Add to the tracks array
+    tracks->emplace_back(track);
+    // Serial.println("added tracks");
+    return &tracks->back();
+  }
+}
+
+Track* TrackMap::createTrack(TrackType type, float length, float radius,
+                             float branchAngle, float branchLength,
+                             float branchRadius, bool direction,
+                             bool activeDirection, Uid entranceAUid,
+                             Uid exitAUid, Uid entranceBUid, Uid exitBUid,
+                             bool dontAdd, Uid connectEntranceAUid,
+                             Uid connectExitAUid, Uid connectEntranceBUid,
+                             Uid connectExitBUid) {
+  // cleanup call structure for this function
+  Tracks* tracks = app.getCurrentTracks();
+  Track track =
+      Track(type, length, radius, branchAngle, branchRadius, branchLength,
+            direction, activeDirection, entranceAUid, exitAUid, entranceBUid,
+            exitBUid, dontAdd, connectEntranceAUid, connectExitAUid,
+            connectEntranceBUid, connectExitBUid);
   if (dontAdd) {
     // Use temporary storage without changing tracks->size()
 
@@ -123,7 +149,6 @@ bool TrackMap::connectUid(Uid a, Uid b) {
 }
 
 bool TrackMap::connectTags(Tag* a, Tag* b) {
-
   if (!a || !b || a == b) {
     Serial.println("ERROR: Invalid tags");
     return false;
@@ -169,7 +194,6 @@ void TrackMap::mapToJson(JsonDocument& doc) {
 }
 
 void TrackMap::jsonToMap(JsonArray doc) {
-
   // if (tracks->size() ==1 ) return;
   clearMap();
   Tracks* tracks = app.getCurrentTracks();
@@ -191,7 +215,6 @@ void TrackMap::jsonToMap(JsonArray doc) {
   }
   trackMap.calculateMap();
 }
-
 
 void TrackMap::mapToCondensedJson(JsonDocument& doc) {
   Tracks* tracks = app.getCurrentTracks();
@@ -234,6 +257,4 @@ void TrackMap::condensedJsonToMap(JsonArray doc) {
   trackMap.calculateMap();
 }
 
-void TrackMap::clearMap() {
-  (*app.getCurrentTracks()).clear();
-}
+void TrackMap::clearMap() { (*app.getCurrentTracks()).clear(); }

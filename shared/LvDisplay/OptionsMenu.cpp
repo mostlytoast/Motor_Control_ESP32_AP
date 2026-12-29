@@ -51,8 +51,8 @@ void OptionsMenu::createMenu(lv_obj_t* parent) {
 
   /* Define 2 rows: equal height */
   static int32_t row_dsc[] = {
-      LV_GRID_FR(2), LV_GRID_FR(2), LV_GRID_FR(1),        LV_GRID_FR(1),
-      LV_GRID_FR(1), LV_GRID_FR(1), LV_GRID_FR(1),        LV_GRID_FR(2),
+      LV_GRID_FR(2), LV_GRID_FR(2),        LV_GRID_FR(1), LV_GRID_FR(1),
+      LV_GRID_FR(1), LV_GRID_FR(1),        LV_GRID_FR(1), LV_GRID_FR(2),
       LV_GRID_FR(1), LV_GRID_TEMPLATE_LAST};
 
   lv_obj_set_grid_dsc_array(grid_cont_, col_dsc, row_dsc);
@@ -72,10 +72,16 @@ void OptionsMenu::createMenu(lv_obj_t* parent) {
       sharedDisplay.createKeyboard(root_, lv_pct(100), lv_pct(60));
 
   lv_obj_set_hidden(keyboard, true);
+
+  lv_obj_t* text_label =
+      sharedDisplay.createLabel(grid_cont_, lv_color_hex(colorConfig.textColor),
+                                0, 2, LV_PART_MAIN, LV_ALIGN_CENTER, "name");
+  lv_obj_set_grid_cell(text_label, LV_GRID_ALIGN_STRETCH, 0, 1,
+                       LV_GRID_ALIGN_STRETCH, 1, 1);
   lv_obj_t* text = sharedDisplay.createEditableTextBox(grid_cont_, keyboard,
                                                        app.updateNameLambda);
   // lv_obj_set_align(text, LV_ALIGN_CENTER);
-  lv_obj_set_grid_cell(text, LV_GRID_ALIGN_STRETCH, 0, 1, LV_GRID_ALIGN_STRETCH,
+  lv_obj_set_grid_cell(text, LV_GRID_ALIGN_STRETCH, 1, 1, LV_GRID_ALIGN_STRETCH,
                        1, 1);
 
   //  ============================= MIN PWM =============================

@@ -52,7 +52,7 @@ TrackScanningDisplay::TrackScanningDisplay(
   scan_status_label_ = sharedDisplay.createLabel(
       grid_cont, lv_color_hex(colorConfig.statusColor), 8, 53, LV_PART_MAIN,
       LV_ALIGN_TOP_LEFT, app.getScannerStatusLabelLambda);
-  lv_obj_set_grid_cell(scan_status_label_, LV_GRID_ALIGN_STRETCH, 0, 1,
+  lv_obj_set_grid_cell(scan_status_label_, LV_GRID_ALIGN_STRETCH, 0, 3,
                        LV_GRID_ALIGN_STRETCH, 1, 1);
   btn_register_ = sharedDisplay.createActionButton(
       grid_cont, "Register", app.setScannerModeRegisterTracksLambda,
@@ -79,14 +79,13 @@ TrackScanningDisplay::TrackScanningDisplay(
                        LV_GRID_ALIGN_STRETCH, 3, 1);
 
   list_tracks_ = sharedDisplay.createActionDropdown(
-      grid_cont, "Curved\nStraight\nCross\nStation", 110, 128, 100, 40,
+      grid_cont, "Curved\nStraight\nCross\nStation\nSwitch", 110, 128, 100, 40,
       {[this]() {
          app.setSelectedTrackType(CURVED);
          refresh();
        },
        [this]() {
          app.setSelectedTrackType(STRAIGHT);
-
          refresh();
        },
        [this]() {
@@ -95,6 +94,10 @@ TrackScanningDisplay::TrackScanningDisplay(
        },
        [this]() {
          app.setSelectedTrackType(STATION);
+         refresh();
+       },
+       [this]() {
+         app.setSelectedTrackType(SWITCH);
          refresh();
        }});
   lv_obj_set_grid_cell(list_tracks_, LV_GRID_ALIGN_STRETCH, 1, 1,
@@ -135,8 +138,9 @@ void TrackScanningDisplay::updateStatusLabel() {
   // Serial.print("set track status label");
   // Serial.println(app.getScannerStatusLabelText());
 
-  sharedDisplay.setLabelText(scan_status_label_,
-                             app.getCurrentTrain()->getScannerStatusLabelText().c_str());
+  sharedDisplay.setLabelText(
+      scan_status_label_,
+      app.getCurrentTrain()->getScannerStatusLabelText().c_str());
 
   return;
   // }
@@ -150,36 +154,117 @@ void TrackScanningDisplay::refresh() {
 }
 
 void TrackScanningDisplay::refreshList() {
+  if (app.getSelectedTrackType() == app.getPreviousSelectedTrackType()) {
+    return;
+  }
+
   if (list_tracks_options_ != nullptr) {
-    lv_obj_del_async(list_tracks_options_);
+    lv_obj_del(list_tracks_options_);
     list_tracks_options_ = nullptr;
-    // lv_obj_set_grid_cell(list_tracks_options_, LV_GRID_ALIGN_STRETCH, 2, 1,
-    //                      LV_GRID_ALIGN_STRETCH, 3, 1);
-    if (app.getSelectedTrackType() == CURVED &&
-        app.getPreviousSelectedTrackType() != CURVED) {
-      app.setSelectedTrackType(CURVED);
+  }
 
+  switch (app.getSelectedTrackType()) {
+    case CURVED:
       setListAsCurved();
+      break;
 
-    } else if (app.getSelectedTrackType() == STRAIGHT &&
-               app.getPreviousSelectedTrackType() != STRAIGHT) {
-      app.setSelectedTrackType(STRAIGHT);
-
+    case STRAIGHT:
       setListAsStraight();
-    } else if (app.getSelectedTrackType() == CROSS &&
-               app.getPreviousSelectedTrackType() != CROSS) {
-      app.setSelectedTrackType(CROSS);
+      break;
+    case SWITCH:
+      setListAsSwitch();
+      break;
+    case CROSS:
+    case BUMPER:
+    case STATION:
       setListAsNone();
-    } else if (app.getSelectedTrackType() == STATION &&
-               app.getPreviousSelectedTrackType() != STATION) {
-      app.setSelectedTrackType(STATION);
-      setListAsNone();
-    }
+      break;
   }
 }
 
+void TrackScanningDisplay::setListAsSwitch() {
+  // Serial.println("set track as switch");
+
+  Track* track = app.getTemplateTrack();
+
+  if (track == nullptr) {
+    return;
+  }
+
+  track->setTrackType(SWITCH);
+
+  track->setSectionsAndRadius(8.0, 31.0 / 2.0);
+  app.getTemplateTrack()->setBranchLength(10);
+
+  track->setDirection(false);
+  // TODO sometimes clicks for this menu dont go thru? diagnose
+  list_tracks_options_ = sharedDisplay.createActionDropdown(
+      grid_cont,
+      "O31 R\nO36 R\nO48 R\nO60 R\nO72 R\nO84 R\nO96 R\n O31 L\nO36 L\nO48 "
+      "L\nO60 L\nO72 L\nO84 L\nO96 L\n",
+      215, 128, 100, 40,
+      {[this]() {
+         app.getTemplateTrack()->setSectionsAndRadius(8.0, 31.0 / 2.0);
+         app.getTemplateTrack()->setBranchLength(10);
+       },
+       [this]() {
+         app.getTemplateTrack()->setSectionsAndRadius(8.0, 36.0 / 2.0);
+         app.getTemplateTrack()->setBranchLength(10);
+       },
+       [this]() {
+         app.getTemplateTrack()->setSectionsAndRadius(12.0, 48.0 / 2.0);
+         app.getTemplateTrack()->setBranchLength(10);
+       },
+       [this]() {
+         app.getTemplateTrack()->setSectionsAndRadius(16.0, 60.0 / 2.0);
+         app.getTemplateTrack()->setBranchLength(10);
+       },
+       [this]() {
+         app.getTemplateTrack()->setSectionsAndRadius(16.0, 72.0 / 2.0);
+         app.getTemplateTrack()->setBranchLength(10);
+       },
+       [this]() {
+         app.getTemplateTrack()->setSectionsAndRadius(32.0, 84.0 / 2.0);
+         app.getTemplateTrack()->setBranchLength(10);
+       },
+       [this]() {
+         app.getTemplateTrack()->setSectionsAndRadius(32.0, 96.0 / 2.0);
+         app.getTemplateTrack()->setBranchLength(10);
+       },
+       [this]() {
+         app.getTemplateTrack()->setSectionsAndRadius(8.0, 31.0 / 2.0);
+         app.getTemplateTrack()->setBranchLength(10);
+       },
+       [this]() {
+         app.getTemplateTrack()->setSectionsAndRadius(8.0, 36.0 / 2.0);
+         app.getTemplateTrack()->setBranchLength(10);
+       },
+       [this]() {
+         app.getTemplateTrack()->setSectionsAndRadius(12.0, 48.0 / 2.0);
+         app.getTemplateTrack()->setBranchLength(10);
+       },
+       [this]() {
+         app.getTemplateTrack()->setSectionsAndRadius(16.0, 60.0 / 2.0);
+         app.getTemplateTrack()->setBranchLength(10);
+       },
+       [this]() {
+         app.getTemplateTrack()->setSectionsAndRadius(16.0, 72.0 / 2.0);
+         app.getTemplateTrack()->setBranchLength(10);
+       },
+       [this]() {
+         app.getTemplateTrack()->setSectionsAndRadius(32.0, 84.0 / 2.0);
+         app.getTemplateTrack()->setBranchLength(10);
+       },
+       [this]() {
+         app.getTemplateTrack()->setSectionsAndRadius(32.0, 96.0 / 2.0);
+         app.getTemplateTrack()->setBranchLength(10);
+       }});
+  lv_obj_set_grid_cell(list_tracks_options_, LV_GRID_ALIGN_STRETCH, 2, 1,
+                       LV_GRID_ALIGN_STRETCH, 3, 1);
+}
+
 void TrackScanningDisplay::setListAsCurved() {
-  Serial.println("set track as curved");
+  // Serial.println("set track as curved");
 
   Track* track = app.getTemplateTrack();
 
@@ -191,6 +276,7 @@ void TrackScanningDisplay::setListAsCurved() {
 
   track->setSectionsAndRadius(8.0, 31.0 / 2.0);
   track->setDirection(false);
+  // TODO sometimes clicks for this menu dont go thru? diagnose
   list_tracks_options_ = sharedDisplay.createActionDropdown(
       grid_cont, "O31\nO36\nO48\nO60\nO72\nO84\nO96\n", 215, 128, 100, 40,
       {[this]() {
@@ -212,11 +298,12 @@ void TrackScanningDisplay::setListAsCurved() {
          app.getTemplateTrack()->setSectionsAndRadius(32.0, 84.0 / 2.0);
        },
        [this]() {
-         app.getTemplateTrack()->setSectionsAndRadius(32.0, 96.0 / 2);
+         app.getTemplateTrack()->setSectionsAndRadius(32.0, 96.0 / 2.0);
        }});
   lv_obj_set_grid_cell(list_tracks_options_, LV_GRID_ALIGN_STRETCH, 2, 1,
                        LV_GRID_ALIGN_STRETCH, 3, 1);
 }
+
 void TrackScanningDisplay::setListAsStraight() {
   Track* track = app.getTemplateTrack();
 

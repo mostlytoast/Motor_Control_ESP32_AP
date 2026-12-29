@@ -269,8 +269,8 @@ void LvTrackMap::calculateTransform(lv_coord_t width, lv_coord_t height) {
 
       calculatePointsForCurvedOrStraight(track.getTags()[0].getPoint(),
                                          track.getTags()[1].getPoint(), points);
-      calculatePointsForCurvedOrStraight(track.getTags()[2].getPoint(),
-                                         track.getTags()[3].getPoint(), points);
+      calculatePointsForCurvedOrStraight(track.getTags()[0].getPoint(),
+                                         track.getTags()[2].getPoint(), points);
       for (int i = 0; i < points.size(); ++i) {
         includePoint(points[i].getX(), points[i].getY());
       }
@@ -430,16 +430,16 @@ void LvTrackMap::drawTrack(lv_layer_t* layer, const Track& track,
       break;
 
     case SWITCH:
-      if (track.getTags().size() < 4) return;
+      if (track.getTags().size() < 3) return;
 
       drawCurveOrStraight(
           layer, worldToMap(track.getTags()[0].getPoint()),
           worldToMap(track.getTags()[1].getPoint()),
           generateColorForTrack(track.getTags()[0], track.getTags()[1]));
       drawCurveOrStraight(
-          layer, worldToMap(track.getTags()[2].getPoint()),
-          worldToMap(track.getTags()[3].getPoint()),
-          generateColorForTrack(track.getTags()[2], track.getTags()[3]));
+          layer, worldToMap(track.getTags()[0].getPoint()),
+          worldToMap(track.getTags()[2].getPoint()),
+          generateColorForTrack(track.getTags()[1], track.getTags()[2]));
       break;
 
     case CROSS:
