@@ -22,7 +22,11 @@ NFC::NFC() {
 // HARDWARE UART
 // ============================================================================
 
+#if defined(ARDUINO_ARCH_ESP32)
 HardwareSerial PN532Serial(2);
+#elif defined(ARDUINO_ARCH_NRF52)
+#define PN532Serial Serial1
+#endif
 
 // ============================================================================
 // PN532 HSU INTERFACE
@@ -47,7 +51,10 @@ String NFC::serializeMessagePack(JsonObject obj) {
 
   size_t written = serializeMsgPack(obj, buffer.data(), buffer.size());
 
-  return String((const char*)buffer.data(), written);
+  // return String((const char*)buffer.data(), written);
+  std::string data(reinterpret_cast<const char*>(buffer.data()), written);
+
+  return String(data.c_str());
 }
 
 // ============================================================================
@@ -800,8 +807,11 @@ String NFC::readMifareText(const Uid& uid) {
 
       // Serial.println(" bytes");
 
-      result = String((const char*)(memory + pos), payloadLength);
+      // result = String((const char*)(memory + pos), payloadLength);
+      std::string data(reinterpret_cast<const char*>(memory + pos),
+                       payloadLength);
 
+      result = String(data.c_str());
       free(memory);
 
       return result;
@@ -831,8 +841,11 @@ bool NFC::setupNFC() {
   Serial.println();
   Serial.println("Initializing PN532 HSU...");
 
+#if defined(ARDUINO_ARCH_ESP32)
   PN532Serial.begin(PN532_BAUD, SERIAL_8N1, PN532_RX, PN532_TX);
-
+#elif defined(ARDUINO_ARCH_NRF52)
+  PN532Serial.begin(PN532_BAUD);
+#endif
   delay(100);
 
   pn532.begin();
@@ -960,8 +973,11 @@ NFCWriteResult NFC::writeNFC(JsonObject& json, const Uid& uid) {
   // CONVERT BINARY MESSAGEPACK TO STRING
   // -------------------------------------------------------------------------
 
-  String messagePack((const char*)buffer, written);
+  // String messagePack((const char*)buffer, written);
 
+  std::string data(reinterpret_cast<const char*>(buffer), written);
+
+  String messagePack(data.c_str());
   free(buffer);
 
   // -------------------------------------------------------------------------
@@ -1037,8 +1053,10 @@ NFCReadResult NFC::readNFC(Uid& uid, JsonObject& tagJson) {
   //
   // If the previous read failed, allow the same tag to be retried.
   // -------------------------------------------------------------------------
-  // TODO might want to think about this just checking if the last successful read matches this?
-  if (haveLastReadTag && uid.equals(lastSuccessfulReadTagUid) && haveLastSuccessfulReadTag) {
+  // TODO might want to think about this just checking if the last successful
+  // read matches this?
+  if (haveLastReadTag && uid.equals(lastSuccessfulReadTagUid) &&
+      haveLastSuccessfulReadTag) {
     Serial.println("Duplicate NFC tag detected.");
 
     return NFC_READ_DUPLICATE;

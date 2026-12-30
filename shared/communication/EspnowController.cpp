@@ -877,9 +877,9 @@ bool EspnowController::processReceivedControllerBinaryPacket(
       Serial.println("Pairing rejected by receiver");
       return true;
     }
-    for (const Peer& peer : getActiveReceiverPeers()) {
-      sendUnpairCommand(&peer);
-    }
+    // for (const Peer& peer : getActiveReceiverPeers()) {
+    //   sendUnpairCommand(&peer);
+    // }
     peer->setState(PeerState::ACTIVE);
     receiverListNeedsRefresh = true;
 

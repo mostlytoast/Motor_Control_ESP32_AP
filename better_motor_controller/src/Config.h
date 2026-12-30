@@ -8,6 +8,10 @@
 
 #include "ConfigEsp32s3.h"
 
+#elif defined(BOARD_SEEED)
+
+#include "ConfigEsp32s3.h"
+
 #else
 
 #error "No board configuration selected! Define BOARD_A or BOARD_B."
@@ -15,7 +19,7 @@
 #endif
 
 // change import for audio files here:
-#include "audioFiles/SteamEnginePCM.h"
+#include "audioFiles/DieselTrainPCM.h"
 
 // =====================================================
 // WIFI
@@ -39,5 +43,5 @@ constexpr char AP_PASSWORD[] = "12345678";
 
 // constexpr float lowAudioOffset = .75f;
 // constexpr float highAudioOffset = 5.0f;
-constexpr float ambianceSoundVolume = 0.25;
-constexpr float movementSoundVolume = 1.0;
+// constexpr float ambianceSoundVolume = 0.25;
+// constexpr float movementSoundVolume = 1.0;
