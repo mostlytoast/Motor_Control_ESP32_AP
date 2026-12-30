@@ -81,7 +81,6 @@ class EspnowController {
   using ResetStateCallback = std::function<void()>;
   using GetNameCallback = std::function<const String&()>;
 
-
   // Event Queue
   void queueEspNowEvent(EspNowEventType type, const uint8_t* mac,
                         const uint8_t* data, int len);
@@ -97,8 +96,8 @@ class EspnowController {
   // Initialization
   bool setupESPNow(ToJsonCallback toJsonCallback_,
                    FromJsonCallback fromJsonCallback_,
-                   ResetStateCallback resetStateCallback_, GetNameCallback getNameCallback_,
-                   bool wifi = false);
+                   ResetStateCallback resetStateCallback_,
+                   GetNameCallback getNameCallback_, bool wifi = false);
 
   // Periodic communication
   void espnowUpdate();
@@ -117,6 +116,8 @@ class EspnowController {
   std::vector<Peer> getPeers();
 
   Peer* getActiveReceiverPeer();
+
+  void sendUnpairCommand(Peer* peer);
 
  private:
   // Receiver management
@@ -173,8 +174,6 @@ class EspnowController {
   bool processReceivedJsonFragment(Peer* peer, const uint8_t* data, size_t len);
 
   void processStateChanges();
-
-  void handleUnkownPacket(Peer* peer, EspNowEvent& event);
 
   bool wasJsonPacketReceived(const uint8_t* mac, PacketSequence sequence);
 

@@ -4,7 +4,7 @@
 // ==============================================
 // GLOBAL VARIABLE DEFINITIONS
 // ==============================================
-char serialBuffer[SERIAL_BUFFER_SIZE];
+char serialBuffer[APP_SERIAL_BUFFER_SIZE];
 size_t serialBufferLength = 0;
 AudioManager audio;
 TrackMap trackMap;
@@ -51,7 +51,7 @@ void setup() {
   //   Serial.println("loaded prefs");
   // }
 
-app.reset();
+  app.reset();
 }
 
 // =====================================================
@@ -81,9 +81,15 @@ void loop() {
 
   trackScanner.processSerial();
 
-  JsonDocument doc;
+  JsonDocument docOptions;
+  JsonDocument docTracks;
 
-  if (savePrefs.load(doc) && !app.getCurrentTrain()->getHasLoadedPrefsState()) {
+  if (savePrefs.load(docOptions, "opt") && savePrefs.load(docTracks, "trk") &&
+      !app.getCurrentTrain()->getHasLoadedPrefsState()) {
+    JsonDocument doc;
+    doc["o"] = docOptions;
+    doc["tracks"] = docTracks;
+
     // load after connection is established
     //  doc["s"] = nullptr;
     fromCondensedJson(doc);
@@ -92,8 +98,10 @@ void loop() {
   } else if (app.getCurrentTrain()->getUpdateOptionsState()) {
     JsonDocument doc;
     toCondensedJson(doc);
-    doc["s"] = nullptr;
-    savePrefs.save(doc);
+    // doc["s"] = nullptr;
+    savePrefs.save(doc["o"], "opt");
+    savePrefs.save(doc["tracks"], "trk");
+
     Serial.println("saved prefs");
     app.getCurrentTrain()->setUpdateOptionsState(false);
     // save pref? make sure that track is not overwritten somehow?
@@ -101,11 +109,23 @@ void loop() {
   }
 
   if (app.getCurrentTrain()->getClearOptionsState()) {
-    JsonDocument doc;
+    // JsonDocument doc;
 
-    savePrefs.save(doc);
+    // savePrefs.save(doc, "opt");
+    // savePrefs.save(doc, "trk");
+    savePrefs.clear();
     Serial.println("cleared prefs");
     app.getCurrentTrain()->setClearOptionsState(false);
+  }
+
+  if (hasStateChanged()) {
+    JsonDocument doc;
+    toCondensedJson(doc);
+    // doc["s"] = nullptr;
+    savePrefs.save(doc["tracks"], "trk");
+
+    Serial.println("saved prefs for track");
+    app.getCurrentTrain()->setUpdateOptionsState(false);
   }
   // Motor ramp
 

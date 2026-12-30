@@ -12,7 +12,8 @@
 #include "Tags.hpp"
 
 enum TrackType { STRAIGHT, CURVED, SWITCH, BUMPER, CROSS, STATION };
-
+// int trackTypeTagsNeeded[6] = {2, 2, 3, 1, 4, 1};
+//
 // TODO make it so there is only Straight, Curved, and bumper then when creating
 // things like a switch or cross you just combine the concepts into one (do
 // before auto driving)
@@ -312,6 +313,13 @@ class Track {
   }
 
   bool getIsTrackComplete() {
+    // Serial.print("track type");
+    // Serial.print(trackTypeToString(trackType));
+    // Serial.print(" track number of tags needed ");
+    // Serial.print(trackTypeTagsNeeded[trackType]);
+    // Serial.print(" track number of tags present ");
+    // Serial.println(tags.size());
+
     return tags.size() == trackTypeTagsNeeded[trackType];
   }
 

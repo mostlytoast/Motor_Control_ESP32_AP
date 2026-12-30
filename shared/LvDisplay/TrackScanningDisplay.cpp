@@ -52,7 +52,7 @@ TrackScanningDisplay::TrackScanningDisplay(
   scan_status_label_ = sharedDisplay.createLabel(
       grid_cont, lv_color_hex(colorConfig.statusColor), 8, 53, LV_PART_MAIN,
       LV_ALIGN_TOP_LEFT, app.getScannerStatusLabelLambda);
-  lv_obj_set_grid_cell(scan_status_label_, LV_GRID_ALIGN_STRETCH, 0, 3,
+  lv_obj_set_grid_cell(scan_status_label_, LV_GRID_ALIGN_STRETCH, 0, 4,
                        LV_GRID_ALIGN_STRETCH, 1, 1);
   btn_register_ = sharedDisplay.createActionButton(
       grid_cont, "Register", app.setScannerModeRegisterTracksLambda,
@@ -180,6 +180,7 @@ void TrackScanningDisplay::refreshList() {
       setListAsNone();
       break;
   }
+  app.setSelectedTrackType(app.getSelectedTrackType());
 }
 
 void TrackScanningDisplay::setListAsSwitch() {
@@ -317,13 +318,16 @@ void TrackScanningDisplay::setListAsStraight() {
   track->setDirection(false);
 
   list_tracks_options_ = sharedDisplay.createActionDropdown(
-      grid_cont, "1 3/8\n1 3/4\n3\n4 1/2\n5\n10\n30\n", 215, 128, 100, 40,
+      grid_cont, "1 3/8\n1 3/4\n3\n4 1/2\n5\n8 3/4\n10\n11 1/8\n 30\n", 215,
+      128, 100, 40,
       {[this]() { app.getTemplateTrack()->setLength(1.375); },
        [this]() { app.getTemplateTrack()->setLength(1.75); },
        [this]() { app.getTemplateTrack()->setLength(3.0); },
        [this]() { app.getTemplateTrack()->setLength(4.5); },
        [this]() { app.getTemplateTrack()->setLength(5.0); },
+       [this]() { app.getTemplateTrack()->setLength(8.75); },
        [this]() { app.getTemplateTrack()->setLength(10.0); },
+       [this]() { app.getTemplateTrack()->setLength(11.125); },
        [this]() { app.getTemplateTrack()->setLength(30.0); }});
   lv_obj_set_grid_cell(list_tracks_options_, LV_GRID_ALIGN_STRETCH, 2, 1,
                        LV_GRID_ALIGN_STRETCH, 3, 1);

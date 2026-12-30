@@ -602,7 +602,7 @@ class Train {
     trainState.rampTime = 0;
 
     // display status label
-    trainState.statusLabelText = "NO PEER";
+    trainState.statusLabelText = "NO PEER3";
 
     // location
 
@@ -613,9 +613,9 @@ class Train {
     trainState.path.clear();
 
     // Options
-    trainOptions.minPwm = 50;
-    trainOptions.lowAudioOffset = 0.0f;
-    trainOptions.highAudioOffset = 0.0f;
+    trainOptions.minPwm = 100;
+    trainOptions.lowAudioOffset = 1.0f;
+    trainOptions.highAudioOffset = 2.0f;
     trainOptions.ambianceSoundVolume = 0.25;
     trainOptions.movementSoundVolume = 1.0;
 

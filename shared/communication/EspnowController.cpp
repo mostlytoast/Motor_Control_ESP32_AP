@@ -17,7 +17,8 @@ bool hasSentInitialState = false;
 bool EspnowController::setupESPNow(ToJsonCallback toJsonCallback_,
                                    FromJsonCallback fromJsonCallback_,
                                    ResetStateCallback resetStateCallback_,
-                                   GetNameCallback getNameCallback_, bool wifi) {
+                                   GetNameCallback getNameCallback_,
+                                   bool wifi) {
   toJsonCallback = toJsonCallback_;
   fromJsonCallback = fromJsonCallback_;
   resetStateCallback = resetStateCallback_;
@@ -224,7 +225,10 @@ void EspnowController::processESPNowEvents() {
       }
 
       // 4. Unknown packet
-      handleUnkownPacket(peer, event);
+      Serial.printf("Unknown ESP-NOW packet from %s ( %d bytes)\n",
+                    macToString(peer->getMac()), event.len);
+
+      sendUnpairCommand(peer);
     }
 
     // =================================================
@@ -264,10 +268,7 @@ void EspnowController::processESPNowEvents() {
   }
 }
 
-void EspnowController::handleUnkownPacket(Peer* peer, EspNowEvent& event) {
-  Serial.printf("Unknown ESP-NOW packet from %s ( %d bytes)\n",
-                macToString(peer->getMac()), event.len);
-
+void EspnowController::sendUnpairCommand(Peer* peer) {
   ESPNowCommand command = {};
   command.type = CMD_UNPAIR_REQUEST;
   // command.value = 0;
@@ -728,10 +729,10 @@ bool EspnowController::processReceivedPeerBinaryPacket(Peer* peer,
     Serial.println("received CMD_PAIR_REQUEST");
     peer->setLastSeen(millis());
     peer->setState(PeerState::PAIRED);
-    Serial.println("1213");
+    // Serial.println("1213");
 
     addPeer(peer);
-    Serial.println("124wesdf");
+    // Serial.println("124wesdf");
 
     sendPairResponse(peer);
 
@@ -864,7 +865,7 @@ bool EspnowController::processReceivedControllerBinaryPacket(
     return true;
   }
 
-  // Pair response - UPDATED TO UPDATE LAST SEEN
+  // Pair response 
 
   if (command.type == CMD_PAIR_RESPONSE) {
     Serial.println("sending CMD_PAIR_RESPONSE");
@@ -876,7 +877,9 @@ bool EspnowController::processReceivedControllerBinaryPacket(
       Serial.println("Pairing rejected by receiver");
       return true;
     }
-
+    for (const Peer& peer : getActiveReceiverPeers()) {
+      sendUnpairCommand(&peer);
+    }
     peer->setState(PeerState::ACTIVE);
     receiverListNeedsRefresh = true;
 

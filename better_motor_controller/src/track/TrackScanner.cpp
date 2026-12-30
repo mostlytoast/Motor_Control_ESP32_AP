@@ -356,13 +356,7 @@ void TrackScanner::registerScannedTracks(const Uid& uid) {
     internalTracks.clear();
     // Todo might cause error???
   }
-  if (!app.getTemplateTrack()) {
-    app.getCurrentTrain()->setScannerStatusLabelText(
-        "Error: Failed To Register Tracks");
 
-    Serial.println("ERROR: No template track.");
-    return;
-  }
   // app.setScannerStatusLabelText("registerin");
 
   // ----------------------------------------------------------
@@ -382,26 +376,29 @@ void TrackScanner::registerScannedTracks(const Uid& uid) {
   // go through that list and write the necessary data from the pre made tracks
   // from register
 
-  if (internalTracks.size() == 0) {
+
+  if (internalTracks.size() == 0 ||  (internalTracks.size() > 0 && internalTracks.back().getIsTrackComplete())) {
     createTrackFromTemplate(uid);
   }
-  String scannedMessage = "scanned";
+    Track& currentTrack = internalTracks.back();
+  String scannedMessage = "scanned: ";
   scannedMessage += uid.toString();
-  scannedMessage += internalTracks.back().getTags().size();
+  scannedMessage += " num: ";
+  scannedMessage += currentTrack.getTags().size();
 
   app.getCurrentTrain()->setScannerStatusLabelText(scannedMessage);
-  Track& currentTrack = internalTracks.back();
   if (!currentTrack.getIsTrackComplete()) {
     currentTrack.addUid(uid);
-    return;
+    // return;
   }
+  if (currentTrack.getIsTrackComplete()) {
+    Serial.println();
+    Serial.println("Scan the first tag of the next track.");
+    app.getCurrentTrain()->setScannerStatusLabelText(
+        "Scan the first tag of the next track.");
 
-  Serial.println();
-  Serial.println("Scan the first tag of the next track.");
-  app.getCurrentTrain()->setScannerStatusLabelText(
-      "Scan the first tag of the next track.");
-
-  createTrackFromTemplate(uid);
+    // createTrackFromTemplate(uid);
+  }
 }
 
 void TrackScanner::createTrackFromTemplate(const Uid& uid) {

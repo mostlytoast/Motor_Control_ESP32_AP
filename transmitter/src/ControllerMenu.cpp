@@ -128,7 +128,7 @@ void ControllerMenu::scanEvent() {
   espnowController.removePeers();
   espnowController.resetDiscover();
 
-  app.getCurrentTrain()->setStatusLabelText("NO PEER");
+  app.getCurrentTrain()->setStatusLabelText("NO PEER2");
 
   Serial.println("Starting receiver discovery...");
 }
@@ -154,6 +154,11 @@ void ControllerMenu::selectReceiverByMac(const uint8_t* mac) {
 }
 
 void ControllerMenu::selectReceiver(Peer* peer) {
+  // make sure to unpair maybe have it only unpair previous ones after new one
+  // is paired successfully?
+  // for (const Peer& peer : espnowController.getActiveReceiverPeers()){
+  //   espnowController.sendUnpairCommand(&peer);
+  // }
   switch (espnowController.validateSelectedPeer(peer)) {
     case ALREADY_SELECTED:
       return;
@@ -165,6 +170,8 @@ void ControllerMenu::selectReceiver(Peer* peer) {
       break;
   }
   updateStatus();
+  // TODO make sure it unpairs from old peer when pairing to new one
+
   app.getCurrentTrain()->setStatusLabelText("PAIRING...");
   if (espnowController.sendPairRequest(peer)) {
     app.getCurrentTrain()->setStatusLabelText("PAIRED");
@@ -179,7 +186,7 @@ void ControllerMenu::selectReceiver(Peer* peer) {
 
 void ControllerMenu::updateStatus() {
   if (!espnowController.hasActiveReceiver()) {
-    app.getCurrentTrain()->setStatusLabelText("NO PEER");
+    app.getCurrentTrain()->setStatusLabelText("NO PEER1");
   } else {
     Peer* peer = espnowController.getActiveReceiverPeer();
     if (peer) {

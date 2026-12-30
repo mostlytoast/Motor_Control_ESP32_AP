@@ -544,7 +544,7 @@
       "netlist": "",
       "plot": "",
       "specctra_dsn": "",
-      "step": "",
+      "step": "../../../../../Downloads/motor control board.stl",
       "vrml": ""
     },
     "page_layout_descr_file": ""
@@ -687,7 +687,7 @@
         "uuid": "bb779ca4-70ea-4914-82c9-aec41d8ed9a4"
       }
     ],
-    "used_designators": "#PWR1-10,A1,AC1,D1-5,J1-5,N2-4,P1-2,Q1,R1-6,U1-5",
+    "used_designators": "#GND1,#PWR1-15,A1,AC1,D1-5,J1-6,N2-4,P1-2,Q1,R1-6,U1-5,V1",
     "variants": []
   },
   "sheets": [

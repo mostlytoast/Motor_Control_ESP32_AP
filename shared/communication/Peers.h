@@ -40,6 +40,26 @@ class Peers {
 
   bool isPeerAdded(Peer* peer_);
 
+  size_t size() const { return peersList.size(); }
+
+  bool empty() const { return peersList.empty(); }
+
+  void clear() { peersList.clear(); }
+
+  Peer& operator[](size_t idx) { return peersList[idx]; }
+
+  const Peer& operator[](size_t idx) const { return peersList[idx]; }
+  auto begin() { return peersList.begin(); }
+  auto end() { return peersList.end(); }
+
+  auto begin() const { return peersList.begin(); }
+  auto end() const { return peersList.end(); }
+
+  void emplace_back(const Peer& peer) { peersList.emplace_back(peer); }
+  Peer& back() { return peersList.back(); }
+
+  const Peer& back() const { return peersList.back(); }
+
  private:
   std::vector<Peer> peersList;
 };

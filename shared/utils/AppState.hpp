@@ -10,7 +10,8 @@
 #include "../track/Tracks.hpp"
 #include "../track/Trains.hpp"
 #include "Uids.hpp"
-
+#include <functional>
+#include <string>
 // AppState app;
 
 class AppState {
