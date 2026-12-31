@@ -13,9 +13,17 @@ bool AudioPlayer::begin() {
     resetStream(i);
   }
 
+  // Precompute periodic Hann window.
+  // No trigonometry in the real-time audio loop.
+  for (size_t i = 0; i < GRAIN_SIZE; i++) {
+    float phase = 2.0f * (float)M_PI * (float)i / (float)GRAIN_SIZE;
+
+    grainWindowTable[i] = 0.5f * (1.0f - cosf(phase));
+  }
   // Configure I2S
 
-  i2s.setPins(I2S_BCLK, I2S_WS, I2S_DOUT, -1, -1);
+  // i2s.setPins(I2S_BCLK, I2S_WS, I2S_DOUT, -1, -1);
+  i2s.setPins(23, 24, 10, -1, -1);
 
   // Initialize I2S
 
@@ -45,6 +53,8 @@ bool AudioPlayer::begin() {
   audioInitialized = true;
 
   CLOGI << "AudioPlayer initialized";
+
+  i2s.setTimeout(20);
 
   return true;
 }
@@ -387,15 +397,36 @@ float AudioPlayer::interpolateSample(const int16_t* samples, size_t sampleCount,
 // Hann window
 // ============================================================
 
+// float AudioPlayer::grainWindow(size_t index) {
+//   if (GRAIN_SIZE <= 1) {
+//     return 1.0f;
+//   }
+
+//   return 0.5f * (1.0f - cosf(2.0f * (float)M_PI * (float)index /
+//                              (float)(GRAIN_SIZE - 1)));
+// }
+
+// float AudioPlayer::grainWindow(size_t index) {
+//     if (GRAIN_SIZE <= 1) {
+//         return 1.0f;
+//     }
+
+//     float hann = 0.5f * (
+//         1.0f - cosf(
+//             2.0f * (float)M_PI * (float)index /
+//             (float)(GRAIN_SIZE - 1)
+//         )
+//     );
+
+//     return sqrtf(hann);
+// }
 float AudioPlayer::grainWindow(size_t index) {
-  if (GRAIN_SIZE <= 1) {
-    return 1.0f;
+  if (index >= GRAIN_SIZE) {
+    return 0.0f;
   }
 
-  return 0.5f * (1.0f - cosf(2.0f * (float)M_PI * (float)index /
-                             (float)(GRAIN_SIZE - 1)));
+  return grainWindowTable[index];
 }
-
 // ============================================================
 // Float -> int16
 // ============================================================
@@ -459,33 +490,31 @@ void AudioPlayer::resetStream(size_t index) {
 // ============================================================
 // Write audio to I2S
 // ============================================================
-
 bool AudioPlayer::writeAudio(const int16_t* samples, size_t sampleCount) {
   if (samples == nullptr || sampleCount == 0) {
     return true;
+  }
+
+  if (stopRequested) {
+    return false;
   }
 
   const uint8_t* bytes = reinterpret_cast<const uint8_t*>(samples);
 
   const size_t totalBytes = sampleCount * sizeof(int16_t);
 
-  size_t bytesWritten = 0;
+  const size_t written = i2s.write(bytes, totalBytes);
 
-  while (bytesWritten < totalBytes && !stopRequested) {
-    size_t written = i2s.write(bytes + bytesWritten, totalBytes - bytesWritten);
+  if (written != totalBytes) {
+    CLOGE << "I2S write failed: " << written << "/" << totalBytes
+          << " bytes, error=" << i2s.lastError();
 
-    if (written == 0) {
-      vTaskDelay(pdMS_TO_TICKS(1));
-
-      continue;
-    }
-
-    bytesWritten += written;
+    stopRequested = true;
+    return false;
   }
 
   return !stopRequested;
 }
-
 // ============================================================
 // Process one stream
 // ============================================================
@@ -557,7 +586,8 @@ bool AudioPlayer::processStream(size_t streamIndex) {
 
   for (size_t i = 0; i < GRAIN_SIZE; i++) {
     float readPosition = stream.sourcePosition + ((float)i * pitchRatio);
-
+    // float readPosition = stream.sourcePosition + (float)i;
+    // stream.sourcePosition += (float)GRAIN_HOP;
     // --------------------------------------------------------
     // Handle source end
     // --------------------------------------------------------
@@ -756,10 +786,16 @@ void AudioPlayer::audioTask(void* parameter) {
       // ------------------------------------------------------
       // Output mixed audio.
       // ------------------------------------------------------
-
+      // uint32_t start = micros();
       if (!player->writeAudio(player->outputBuffer, AUDIO_CHUNK_SIZE)) {
         break;
       }
+
+      // uint32_t elapsed = micros() - start;
+
+      // if (elapsed > 4000) {
+      //   CLOGW << "Audio write took " << elapsed << " us";
+      // }
 
       // ------------------------------------------------------
       // Shift all stream accumulators.

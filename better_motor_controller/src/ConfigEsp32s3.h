@@ -26,7 +26,7 @@ constexpr int ledChannel = 0;
 constexpr int resolution = 8;
 constexpr uint16_t WEB_SERVER_PORT = 80;
 
-constexpr size_t APP_SERIAL_BUFFER_SIZE = 12000;
+constexpr size_t SERIAL_BUFFER_SIZE = 12000;
 
 // ============================================================
 // I2S configuration

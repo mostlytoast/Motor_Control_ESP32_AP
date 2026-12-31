@@ -4,7 +4,7 @@
 // ==============================================
 // GLOBAL VARIABLE DEFINITIONS
 // ==============================================
-char serialBuffer[APP_SERIAL_BUFFER_SIZE];
+char serialBuffer[SERIAL_BUFFER_SIZE];
 size_t serialBufferLength = 0;
 AudioManager audio;
 TrackMap trackMap;
@@ -17,15 +17,35 @@ SavePrefs savePrefs;
 
 void setup() {
   Serial.begin(115200);
+  Serial.printf("Reset reason: %d\n", esp_reset_reason());
 
   Serial.println("Main setup");
+  Serial.println("\n--- C5 MEMORY TEST ---");
+
+  Serial.printf("PSRAM found: %s\n", psramFound() ? "YES" : "NO");
+
+  Serial.printf("PSRAM size: %u\n", ESP.getPsramSize());
+
+  Serial.printf("Free PSRAM: %u\n", ESP.getFreePsram());
+
+  Serial.printf("Free heap: %u\n", ESP.getFreeHeap());
+
+  void* test = ps_malloc(1024);
+
+  Serial.printf("PSRAM allocation: %s\n", test ? "SUCCESS" : "FAILED");
+
+  free(test);
+
+  Serial.println("---------------------");
+
+  audio.setupAudio();
 
   setupMotor();
 
   setMotor(0);
-
+  Serial.printf("Reset reason: %d\n", esp_reset_reason());
   accessoryControl_begin();
-
+  Serial.printf("Reset reason: %d\n", esp_reset_reason());
   setupWifi();
 
   if (!espnowController.setupESPNow(
@@ -39,8 +59,6 @@ void setup() {
   trackScanner.begin();
 
   Uid emptyUid;
-
-  audio.setupAudio();
 
   Serial.println("ESP-NOW multi-controller receiver ready");
   // load in prefs

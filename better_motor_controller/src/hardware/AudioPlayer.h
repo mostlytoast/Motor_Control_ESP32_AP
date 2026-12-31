@@ -36,14 +36,14 @@ constexpr uint32_t SAMPLE_RATE = 24000;
 //
 // ============================================================
 
-constexpr size_t GRAIN_SIZE = 256;
-constexpr size_t GRAIN_HOP = 128;
+constexpr size_t GRAIN_SIZE = 1024;
+constexpr size_t GRAIN_HOP = 512;
 
 // ============================================================
 // Audio task configuration
 // ============================================================
 
-constexpr uint32_t AUDIO_TASK_STACK = 8192;
+constexpr uint32_t AUDIO_TASK_STACK = 32768;
 
 constexpr UBaseType_t AUDIO_TASK_PRIORITY = 1;
 
@@ -277,4 +277,5 @@ class AudioPlayer {
   float streamAccumulator[MAX_AUDIO_STREAMS][GRAIN_SIZE + GRAIN_HOP];
 
   int16_t outputBuffer[AUDIO_CHUNK_SIZE];
+  float grainWindowTable[GRAIN_SIZE];
 };

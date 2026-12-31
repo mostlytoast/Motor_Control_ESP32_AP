@@ -17,6 +17,6 @@
 #include "utils/SavePrefs.hpp"
 #include "website/WebServer.h"
 // todo include link sources of audio files?
-extern char serialBuffer[APP_SERIAL_BUFFER_SIZE];
+extern char serialBuffer[SERIAL_BUFFER_SIZE];
 
 extern size_t serialBufferLength;

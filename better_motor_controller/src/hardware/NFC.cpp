@@ -23,9 +23,17 @@ NFC::NFC() {
 // ============================================================================
 
 #if defined(ARDUINO_ARCH_ESP32)
-HardwareSerial PN532Serial(2);
+
+    #if defined(CONFIG_IDF_TARGET_ESP32C5)
+        HardwareSerial PN532Serial(1);
+    #else
+        HardwareSerial PN532Serial(2);
+    #endif
+
 #elif defined(ARDUINO_ARCH_NRF52)
-#define PN532Serial Serial1
+
+    #define PN532Serial Serial1
+
 #endif
 
 // ============================================================================

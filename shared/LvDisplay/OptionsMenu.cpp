@@ -133,7 +133,7 @@ void OptionsMenu::createMenu(lv_obj_t* parent) {
 
   lv_obj_t* ambiance_sound_volume_label = sharedDisplay.createActionSlider(
       grid_cont_, app.setAmbianceSoundVolumeLambda,
-      app.getAmbianceSoundVolumeLambda, 0.0, 11.0 * app.getValueOffset(),
+      app.getAmbianceSoundVolumeLambda, 0.0, 3.0 * app.getValueOffset(),
       lv_color_hex(colorConfig.infoColor));
   lv_obj_set_grid_cell(ambiance_sound_volume_label, LV_GRID_ALIGN_STRETCH, 1, 1,
                        LV_GRID_ALIGN_STRETCH, 5, 1);
@@ -147,7 +147,7 @@ void OptionsMenu::createMenu(lv_obj_t* parent) {
 
   lv_obj_t* movement_sound_volume_label = sharedDisplay.createActionSlider(
       grid_cont_, app.setMovementSoundVolumeLambda,
-      app.getMovementSoundVolumeLambda, 0.0, 11.0 * app.getValueOffset(),
+      app.getMovementSoundVolumeLambda, 0.0, 3.0 * app.getValueOffset(),
       lv_color_hex(colorConfig.infoColor));
   lv_obj_set_grid_cell(movement_sound_volume_label, LV_GRID_ALIGN_STRETCH, 1, 1,
                        LV_GRID_ALIGN_STRETCH, 6, 1);

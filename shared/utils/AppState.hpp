@@ -355,7 +355,7 @@ class AppState {
 
  private:
   void initDefaults() {
-    Serial.println("reset app");
+    // Serial.println("reset app");
 
     // template track
     Track templateTrack_;

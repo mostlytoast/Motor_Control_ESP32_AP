@@ -10,7 +10,7 @@
 
 #elif defined(BOARD_SEEED)
 
-#include "ConfigEsp32s3.h"
+#include "ConfigEsp32Seed.h"
 
 #else
 
@@ -19,7 +19,7 @@
 #endif
 
 // change import for audio files here:
-#include "audioFiles/DieselTrainPCM.h"
+#include "audioFiles/SteamEnginePCM.h"
 
 // =====================================================
 // WIFI

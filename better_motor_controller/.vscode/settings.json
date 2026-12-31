@@ -62,5 +62,6 @@
     "titleBar.activeForeground": "#ffffff",
     "activityBar.background": "#643f29",
     "statusBar.background": "#644a1a"
-  }
+  },
+  "makefile.configureOnOpen": false
 }
